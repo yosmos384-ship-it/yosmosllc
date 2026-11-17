@@ -63,8 +63,9 @@ export function createPano(env) {
     const S = plan.stairs || {}, up = S.up, dn = S.down;
     const sx = up ? (up.x0 + up.x1) / 2 : 4.95;
     return [
-      ['hall', 'landing', new THREE.Vector3(sx, 0.6 + 1.5, 6.0), '⬆ למעלה', 'קומה עליונה · מבואה'],
-      ['landing', 'hall', new THREE.Vector3(sx, plan.upperFloor + 0.35, 4.6), '⬇ למטה', 'קומת כניסה · מסדרון'],
+      // V15: the stair foot is in the living room (east of the stair, beside the front door); the top lands in the upper corridor
+      ['living', 'landing', new THREE.Vector3((up ? up.x1 : 5.486) + 0.35, 0.6 + 1.5, (up && up.zTurn || 6.27) + 0.35), '⬆ למעלה', 'קומה עליונה · מסדרון עליון'],
+      ['landing', 'living', new THREE.Vector3(sx, plan.upperFloor + 0.35, 4.3), '⬇ למטה', 'קומת כניסה · סלון'],
       ['hall', 'basement', new THREE.Vector3(5.03, plan.mainFloor + 1.15, 3.80), '⬇ מרתף', 'מדרגות למרתף'],
       ['basement', 'hall', new THREE.Vector3(sx, plan.basementFloor + 1.4, 6.5), '⬆ למעלה', 'קומת כניסה · מסדרון'],
       ['porch', 'living', new THREE.Vector3(6.05, 0.45 + 1.25, 7.55), '🚪 פנימה', 'סלון'],

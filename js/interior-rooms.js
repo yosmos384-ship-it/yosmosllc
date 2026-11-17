@@ -222,25 +222,22 @@ export function buildBedroomsMain(E, G0) {
 // ------------------------------------------------------------------ bedrooms (upper floor, sloped ceilings)
 export function buildBedroomsUpper(E, G0) {
   const P = E.plan, F2 = P.upperFloor;
-  // ---------- BED 3 (west) — V7: the bed's foot used to stop 0.2–0.3 m short of the bath2 wall (bench in between), which
-  // sealed the dresser / window half of the room. Now a full bed with a low headboard against the west gable (under
-  // the window sill), leaving a 0.8 m corridor from the door along the bath2 wall to the dresser + window.
+  // ---------- BED 3 (west) — V15 (video): NO bath2. Room x 0.0 .. 3.50 (east wall = the corridor partition, door at z 3.02..3.78
+  // swinging west, hinged south) + a deep eave closet (bifold front on the wall z = 2.60, built by house.js) in the NE corner.
+  // Queen head on the west gable wall under the window (sill 0.80 > bed top 0.66), foot toward the south knee wall.
   {
     const G = roomGroup(G0, 'bed3'), B = new Batch(), root = B.root;
-    // V12: 1.60 x 2.00 queen; centre z 4.795 → 4.91: collider z 4.04..5.78 (south side at the knee wall), x 0.17..2.33;
-    // the door → dresser / window corridor along the bath2 wall stays 0.78 m (z 3.26..4.04)
+    // 1.60 x 2.00 queen centred z 4.91: collider x 0.17..2.33, z 4.04..5.78; door leaf (z ~3.78, x 2.74..3.5) stays 0.26 m clear
     bed(E, root.sub(0.125, F2, 4.91, PI / 2), { headH: 0.78, headC: 0xc9b9a4, headKey: 'boucle', duvetC: LX.ivory, throwC: 0x7a2e2a, accentC: 0x7a8b6a, euro: false });
     dresser(E, G, root.sub(0.125, F2, 2.5, PI / 2), { w: 0.9, h: 0.78, d: 0.45, c: LX.cream, topC: OAK, cols: 2, rows: 2 });
     const d3 = root.sub(0.125, F2 + 0.78, 2.5, PI / 2);
     vase(d3, 0.25, 0, 0.22, 'globe', 0xb48a5a, 0.8, 'clay'); bookStack(d3, 0.02, 0, 0.24, 2, rng(43), { w: 0.2, d: 0.16 });
-    tableLampLux(E, G, d3.sub(-0.31, 0, 0.22), { room: 'bed3', floor: 'upper', point: false, h: 0.4, sr: 0.13, kind: 'column' }); // V7: bedside lamp → dresser
+    tableLampLux(E, G, d3.sub(-0.31, 0, 0.22), { room: 'bed3', floor: 'upper', point: false, h: 0.4, sr: 0.13, kind: 'column' });
     artLux(root.sub(0.125, F2, 2.5, PI / 2), 2, 0, 1.2, 0, 0.55, 0.36, { key: 'wood', fc: OAK, fw: 0.02 });
-    closet(E, G, root.sub(3.902, F2, 4.85, -PI / 2), { w: 0.8, h: 1.5, d: 0.58, seed: 29 });
     rugLux(root, 2.3, 1.9, [1.3, F2, 4.7], 0xd6cdbb);
-    plant(root, 'fiddle', [3.62, F2, 5.5], rng(51), 0.7);
-    // V12: one panel stacking north (the south panel hung into the headboard), rod clear of the bath2 wall
+    plant(root, 'fiddle', [3.25, F2, 5.4], rng(51), 0.6);
     curtains(E, G, root.sub(0.125, F2, 3.78, PI / 2), root.sub(0.125, F2, 3.78, PI / 2), { w: 0.9, top: 2.08, ext: 0.0, z: 0.11, sides: ['R'], endPad: 0.02, color: LX.linen, floor: 'upper' });
-    E.switchAt(G, root.sub(3.902, F2, 4.33, -PI / 2), 'bed3', [0, 1.2, 0]);
+    E.switchAt(G, root.sub(3.44, F2, 4.33, -PI / 2), 'bed3', [0, 1.2, 0]);
     B.build(G, E.M, { name: 'bed3' });
   }
   // ---------- BED 4 (east, queen + study)
@@ -291,9 +288,9 @@ export function buildBedroomsUpper(E, G0) {
 export function buildLiving(E, G, top, buildRadio) {
   const F0 = E.plan.mainFloor, B = new Batch(), root = B.root;
   // olive tree in terracotta (west wall, north of the TV console; replaces the V1 bookshelf)
-  luxOnly(() => { const OT = root.sub(5.98, F0, 4.38, 0); oliveTree(OT, rng(71), { s: 0.8, h: 1.75, leaves: 300, spread: 0.68 }); E.box(5.78, 6.12, 4.21, 4.55, F0, F0 + 0.4); }); // V11: hidden in SOW mode
+  luxOnly(() => { const OT = root.sub(8.95, F0, 3.33, 0); oliveTree(OT, rng(71), { s: 0.8, h: 1.75, leaves: 300, spread: 0.6 }); E.box(8.79, 9.11, 3.17, 3.49, F0, F0 + 0.4); }); // V15: moved to the NE corner (the west wall carries the TV console; its south end is the open stair) // V11: hidden in SOW mode
   // walnut media console (z 4.62..6.02) with fluted doors + brass
-  const C = root.sub(5.546, F0, 5.32, PI / 2), cw = 1.4, cd = 0.42, ch = 0.55;
+  const C = root.sub(5.546, F0, 4.82, PI / 2), cw = 1.4, cd = 0.42, ch = 0.55; // V15: z 4.12..5.52 (the west wall now ends at z 5.80 where the open stair begins)
   C.box('walnut', [cw, 0.03, cd], [0, ch - 0.015, cd / 2], 0xffffff, { r: 0.008, grain: 'h' });
   C.box('walnut', [cw, 0.02, cd - 0.02], [0, 0.13, cd / 2 - 0.01], 0xffffff, { r: 0.002 });
   for (const x of [-cw / 2 + 0.01, -0.22, 0.22, cw / 2 - 0.01]) C.box('walnut', [0.02, ch - 0.15, cd - 0.02], [x, 0.14 + (ch - 0.15) / 2, cd / 2 - 0.01], 0xffffff, { r: 0.002 });
@@ -322,7 +319,7 @@ export function buildLiving(E, G, top, buildRadio) {
   C.solid(E, [cw, ch, cd], [0, ch / 2, cd / 2]);
   { const r = rng(76); vase(C, -0.56, ch, 0.24, 'amphora', 0xe9e3d8, 0.9); branches(C, -0.56, ch + 0.26, 0.24, 0.4, r, 5); vase(C, 0.55, ch, 0.22, 'globe', 0x2f3a33, 0.7); candle(C, 0.42, ch, 0.28, 0.12, 0.03); }
   let tv = null;
-  try { tv = buildTV(E, G, root.sub(5.546, F0, 5.32, PI / 2)); } catch (e) { console.warn('[interior] tv failed', e); }
+  try { tv = buildTV(E, G, root.sub(5.546, F0, 4.82, PI / 2)); } catch (e) { console.warn('[interior] tv failed', e); }
   // curved bouclé sofa floated off the east wall (window drapes behind), facing west
   curvedSofa(E, root.sub(8.85, F0, 5.6, -PI / 2), { len: 1.8, d: 1.0, R: 2.5, c: 0xf0ebe1, throwC: LX.oat,
     pillows: [[-0.6, LX.rust, 'velvet', 0.15], [0.62, 0x6f7d6a, 'velvet', -0.15], [0.35, 0xe2d8c6, 'linen', -0.1]] });

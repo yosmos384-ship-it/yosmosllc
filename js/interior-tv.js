@@ -63,7 +63,7 @@ function screenCanvas() {
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const slides = [
     { t: '3351 Eakin Rd — אחרי שיפוץ', s: 'Columbus, Ohio 43204', c: ['#1f3a5f', '#3b6e8f'] },
-    { t: '4 חדרי שינה · 2 חדרי רחצה', s: 'Cape Cod 1956 — שיפוץ יוקרה מלא', c: ['#34483c', '#7b8f6a'] },
+    { t: '4 חדרי שינה · חדר רחצה אחד', s: 'Cape Cod 1956 — שיפוץ יוקרה מלא', c: ['#34483c', '#7b8f6a'] },
     { t: 'מטבח ירוק עמוק ושיש קלקטה', s: 'פליז מוברש · מקרר משולב · כיריים מקצועיות', c: ['#283a30', '#a08a5a'] },
     { t: 'מרתף בילוי', s: 'ביליארד · בר · כביסה', c: ['#4a3324', '#a45a3c'] },
   ];

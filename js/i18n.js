@@ -49,6 +49,7 @@ export const DICT = {
   'גרסה 12.1': ['Version 12.1', 'Versión 12.1'],
   'גרסה 13': ['Version 13', 'Versión 13'],
   'גרסה 14': ['Version 14', 'Versión 14'],
+  'גרסה 15': ['Version 15', 'Versión 15'],
   // ---- V13.1: helicopter tour button (js/core-heliwalk.js)
   '🚁 סיור במסוק': ['🚁 Helicopter tour', '🚁 Tour en helicóptero'],
   'סיור במסוק': ['Helicopter tour', 'Tour en helicóptero'],
@@ -90,7 +91,7 @@ export const DICT = {
   'הריסה ופינוי פסולת (פירוק פנים)': ['Demo & trash out (interior demo)', 'Demolición y retiro de escombros (interior)'],
   'מכשירי מטבח חדשים: מדיח, תנור, קולט, מקרר': ['New kitchen appliances: dishwasher, range, hood, fridge', 'Electrodomésticos nuevos: lavavajillas, estufa, campana, refrigerador'],
   'ארונות מטבח: מטבח חדש + משטח + חיפוי': ['Kitchen cabinetry: full new kitchen + countertop + backsplash', 'Gabinetes de cocina: cocina nueva + encimera + salpicadero'],
-  'שיפוץ מלא של 2 חדרי רחצה כולל אריחים': ['Full remodel of 2 bathrooms, tiles included', 'Remodelación completa de 2 baños, azulejos incluidos'],
+  'שיפוץ מלא של חדרי הרחצה כולל אריחים': ['Full remodel of the bathrooms, tiles included', 'Remodelación completa de los baños, azulejos incluidos'],
   'ריצוף LVP חדש בכל הבית': ['New LVP flooring in the entire house', 'Piso LVP nuevo en toda la casa'],
   'דלתות פנים ומשקופים': ['Interior doors and trim', 'Puertas interiores y molduras'],
   'צביעת פנים מלאה: קירות ותקרות': ['Full interior paint: walls and ceilings', 'Pintura interior completa: paredes y techos'],
@@ -229,7 +230,7 @@ export const DICT = {
   'סינון קומות': ['Floor filter', 'Filtro de plantas'], 'הכול': ['All', 'Todo'], 'קירות חוץ שקופים': ['See-through exterior walls', 'Muros exteriores transparentes'],
   'חדר שינה 1': ['Bedroom 1', 'Recámara 1'], 'חדר שינה 2': ['Bedroom 2', 'Recámara 2'], 'חדר שינה 3': ['Bedroom 3', 'Recámara 3'], 'חדר שינה 4': ['Bedroom 4', 'Recámara 4'],
   'חדר רחצה 1': ['Bathroom 1', 'Baño 1'], 'חדר רחצה 2': ['Bathroom 2', 'Baño 2'],
-  'מסדרון': ['Hallway', 'Pasillo'], 'מטבח': ['Kitchen', 'Cocina'], 'סלון': ['Living room', 'Sala'], 'מבואה': ['Landing', 'Descanso'],
+  'מסדרון': ['Hallway', 'Pasillo'], 'מטבח': ['Kitchen', 'Cocina'], 'סלון': ['Living room', 'Sala'], 'מבואה': ['Landing', 'Descanso'], 'מסדרון עליון': ['Upper corridor', 'Pasillo superior'], 'מדרגות': ['Stairs', 'Escaleras'],
   'רחוב': ['Street', 'Calle'], 'חצר קדמית': ['Front yard', 'Jardín delantero'], 'מרפסת כניסה': ['Front porch', 'Porche de entrada'], 'חצר אחורית': ['Backyard', 'Patio trasero'],
   'חצר צדדית מערבית': ['West side yard', 'Patio lateral oeste'], 'חצר צדדית מזרחית': ['East side yard', 'Patio lateral este'], 'רחוב Eakin Rd': ['Eakin Rd (street)', 'Calle Eakin Rd'],
   'שביל הכניסה': ['Front walk', 'Camino de entrada'], 'כניסה אחורית': ['Back entrance', 'Entrada trasera'], 'חניה': ['Driveway', 'Cochera'], 'חצר צדדית': ['Side yard', 'Patio lateral'],
@@ -269,8 +270,8 @@ export const DICT = {
   'מ׳': ['m', 'm'],
   '{0} מ״ר': ['{0} m²', '{0} m²'],
   'קדימה': ['Forward', 'Adelante'], 'סיבוב שמאלה': ['Turn left', 'Girar a la izquierda'], 'סיבוב ימינה': ['Turn right', 'Girar a la derecha'], 'אחורה': ['Back', 'Atrás'],
-  '4 חדרי שינה': ['4 bedrooms', '4 recámaras'], '2 חדרי רחצה': ['2 bathrooms', '2 baños'],
-  '2 חדרי רחצה (אחרי שיפוץ)': ['2 bathrooms (after renovation)', '2 baños (después de la remodelación)'],
+  '4 חדרי שינה': ['4 bedrooms', '4 recámaras'], 'חדר רחצה אחד': ['1 bathroom', '1 baño'], '2 חדרי רחצה': ['2 bathrooms', '2 baños'],
+  'חדר רחצה אחד (אחרי שיפוץ)': ['1 bathroom (after renovation)', '1 baño (después de la remodelación)'], '2 חדרי רחצה (אחרי שיפוץ)': ['2 bathrooms (after renovation)', '2 baños (después de la remodelación)'],
 
   // ---- 360 panel / photoreal
   'נקודות 360': ['360 spots', 'Puntos 360'],
@@ -303,7 +304,7 @@ export const DICT = {
   'הדמיית מבט': ['View render', 'Render de vista'], 'עוצר…': ['Stopping…', 'Deteniendo…'],
   'אין הדמיה להורדה': ['No render to download', 'No hay render para descargar'], 'התמונה נשמרה ✓': ['Image saved ✓', 'Imagen guardada ✓'], 'ההורדה נכשלה': ['Download failed', 'La descarga falló'],
   'למעלה': ['Up', 'Arriba'], 'למטה': ['Down', 'Abajo'], 'פנימה': ['Inside', 'Adentro'], 'החוצה': ['Outside', 'Afuera'],
-  'קומה עליונה · מבואה': ['Upper floor · landing', 'Planta alta · descanso'], 'קומת כניסה · מסדרון': ['Main floor · hallway', 'Planta baja · pasillo'], 'מדרגות למרתף': ['Stairs to the basement', 'Escaleras al sótano'],
+  'קומה עליונה · מבואה': ['Upper floor · landing', 'Planta alta · descanso'], 'קומה עליונה · מסדרון עליון': ['Upper floor · upper corridor', 'Planta alta · pasillo superior'], 'קומת כניסה · סלון': ['Main floor · living room', 'Planta baja · sala'], 'קומת כניסה · מסדרון': ['Main floor · hallway', 'Planta baja · pasillo'], 'מדרגות למרתף': ['Stairs to the basement', 'Escaleras al sótano'],
 
   // ---- radio
   'רדיו': ['Radio', 'Radio'],

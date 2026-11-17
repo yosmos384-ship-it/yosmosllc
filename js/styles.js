@@ -208,7 +208,7 @@ export const STYLE_STRINGS = {
       materials: 'Paredes: ladrillo visto + gris cálido · Suelo: hormigón pulido + nogal · Cocina: gris pizarra + hormigón · Herrajes: metal negro · Baño: metro verde oscuro + mosaico hexagonal · Exterior: ladrillo rojo + metal negro' },
   },
   sow: {
-    he: { name: 'שיפוץ לפי האקסל', desc: 'הבית האמיתי כפי שהוא בסרטון + בדיוק השיפוץ שבתקציב המלווה ($59,000): ריצוף LVP אלון-אפור בכל הבית, צבע חדש אפור-בהיר, דלתות פנים לבנות, מטבח שייקר לבן עם משטח קוורץ ואריחי מטרו, מכשירי נירוסטה, 2 חדרי רחצה מלאים באריחים, תאורה, חשמל ומערכות חדשות. החוץ נשאר כמו שהוא.',
+    he: { name: 'שיפוץ לפי האקסל', desc: 'הבית האמיתי כפי שהוא בסרטון + בדיוק השיפוץ שבתקציב המלווה ($59,000): ריצוף LVP אלון-אפור בכל הבית, צבע חדש אפור-בהיר, דלתות פנים לבנות, מטבח שייקר לבן עם משטח קוורץ ואריחי מטרו, מכשירי נירוסטה, חדר רחצה מלא באריחים, תאורה, חשמל ומערכות חדשות. החוץ נשאר כמו שהוא.',
       materials: 'רצפה: LVP אלון-אפור · קירות: אפור-בהיר · מטבח: שייקר לבן + קוורץ + מטרו לבן · מכשירים: נירוסטה · אמבטיות: אריחים לבנים + כרום · חוץ: ללא שינוי (כמו בסרטון)' },
     en: { name: 'Scope-of-work rehab', desc: 'The real house as it is in the video + exactly the rehab in the lender budget ($59,000): grey-oak LVP throughout, fresh light-grey paint, white interior doors, a white shaker kitchen with quartz-look counters and subway tile, stainless appliances, 2 fully tiled bathrooms, new lights, electrical and mechanicals. The exterior stays as-is.',
       materials: 'Floor: grey-oak LVP · Walls: light grey · Kitchen: white shaker + quartz-look + white subway · Appliances: stainless · Baths: white tile + chrome · Exterior: unchanged (as in the video)' },

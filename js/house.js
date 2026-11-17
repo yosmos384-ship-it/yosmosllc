@@ -431,20 +431,27 @@ export async function build(ctx) {
   const flatZ0 = k0 + (P.upperFlatCeil - kneeH) / slope, flatZ1 = k1 - (P.upperFlatCeil - kneeH) / slope;
   const roofT = 0.09; // perpendicular roof slab thickness (underside sits ~1.2 cm above the drywall ceiling)
 
-  // stairs
+  // stairs (V15: L-shaped winder stair from the video: 2 rect treads W, 3 winders, 9-riser straight flight N)
   const SU = P.stairs.up, SD = P.stairs.down;
-  const hx0 = SU.x0 + IT / 2, hx1 = SU.x1 - IT / 2;           // clear width between stair walls
-  const upN = SU.risers, upR = (SU.yTop - SU.yBottom) / upN;
-  const upZB = Math.min(SU.zBottom, zi1 - 0.03), upZT = SU.zTop;
-  const upG = (upZB - upZT) / (upN - 1);
-  const upLine = (z) => SU.yBottom + upR + upR * (upZB - z) / upG; // through nosings
-  const stairWEnd = upZB - 2 * upG;                              // west side open for bottom 2 treads
+  const hx0 = SU.x0 + IT / 2, hx1 = SU.x1 - IT / 2;           // clear width between the stair walls (west face / east face)
+  const upN = SU.risers, upR = (SU.yTop - SU.yBottom) / upN;  // 14 risers
+  const nLow = SU.lowerRisers || 2, nWin = SU.winderRisers || 3, nStr = SU.straightRisers || (upN - nLow - nWin);
+  const xE = SU.x1;                                            // east edge of the lower flight (first riser face, open to the living room)
+  const xW = SU.xWinder != null ? SU.xWinder : xE - nLow * 0.25; // east edge of the winder zone
+  const lowG = (xE - xW) / nLow;                               // going of the 2 rectangular treads
+  const upZB = SU.zTurn != null ? SU.zTurn : 6.27;             // front of the straight flight (= north edge of the winders)
+  const upZT = SU.zTop;
+  const upG = (upZB - upZT) / (nStr - 1);                      // going of the straight flight (8 treads + the upper floor)
+  const k6 = nLow + nWin + 1;                                  // number of the first straight tread (6)
+  const treadY = (k) => SU.yBottom + k * upR;                  // top of tread k (k = 1 … 13), k = 14 is the upper floor
+  const upLine = (z) => treadY(k6) + upR * (upZB - z) / upG;   // straight flight, through the nosings
+  const zOpen = SU.eastOpenFrom != null ? SU.eastOpenFrom : 5.8; // east side open (balustrade) for z > zOpen, wall for z < zOpen
   const dnN = SD.risers, dnR = (SD.yTop - SD.yBottom) / dnN;
   const dnZT = SD.zTop + IT / 2, dnZB = SD.zBottom;
   const dnG = (dnZB - dnZT) / (dnN - 1);
   const holeU = { x0: hx0, x1: hx1, z0: upZT, z1: zi1 };          // upper slab / main ceiling opening (whole stair shaft)
   const holeM = { x0: hx0, x1: hx1, z0: dnZT, z1: dnZB };          // main floor opening (basement stair)
-  info.stairs = { up: { x0: hx0, x1: hx1, zBottom: upZB, zTop: upZT, riser: upR, going: upG }, down: { zTop: dnZT, zBottom: dnZB, riser: dnR, going: dnG }, holeUpper: holeU, holeMain: holeM };
+  info.stairs = { up: { x0: hx0, x1: hx1, zBottom: upZB, zTop: upZT, riser: upR, going: upG, xWinder: xW, zOpen }, down: { zTop: dnZT, zBottom: dnZB, riser: dnR, going: dnG }, holeUpper: holeU, holeMain: holeM };
 
   /* ---------------------------------------------------------------- batching */
   // room lookup (userData.room tags for per-room reflection probes). Smallest room first (bath2 lies inside bed3).
@@ -500,7 +507,7 @@ export async function build(ctx) {
   const F_RAMP = { walk: true, hidden: true, noCast: true };
 
   /* ---------------------------------------------------------------- openings from plan */
-  const DOOR_OVERRIDE = { bed3: { along: 3.72 }, bed4: { along: 3.40 } }; // keep doors under the sloped ceilings (see notes)
+  const DOOR_OVERRIDE = {}; // V15: plan.js now carries the corridor door positions (z 3.40, under the flat ceiling band)
   const openings = {}; // wallId → list
   const pushOpen = (wall, o) => { (openings[wall] = openings[wall] || []).push(o); };
   for (const d0 of P.doors || []) {
@@ -716,16 +723,13 @@ export async function build(ctx) {
     for (const [x0, z0, x1, z1] of cPieces) splitX([x0, cy0, z0, x1, cy1, z1], (a) => splitZ(a, (b) => box('ceilingPlaster', 'main', ...b, F_CEIL)));
     // upper structural slab (floor 'upper')
     for (const [x0, z0, x1, z1] of cPieces) box('joistPaintedWhite', 'upper', x0, cy1, z0, x1, yU - 0.012, z1, Object.assign({ room: '' }, F_SHELL));
-    // upper finished floors
+    // upper finished floors (V15: no bath2; bed3 | corridor + closet pockets | stair-head strip | bed4)
     const U = P.rooms.upper;
-    const b2 = U.bath2 ? U.bath2.r : [1.90, k0, 3.9624, 3.20];
-    const lx0 = U.landing ? U.landing.r[0] : 3.9624;
+    const lx0 = U.landing ? U.landing.r[0] : 3.50;
     const uy0 = yU - 0.012, uy1 = yU;
-    piece('oakWidePlank', 'upper', xi0, k0, b2[0], k1, uy0, uy1, 'bed3');                 // bed3 west part
-    piece('oakWidePlank', 'upper', b2[0], b2[3], lx0, k1, uy0, uy1, 'bed3');              // bed3 south of bath2
-    piece('marbleTileLarge', 'upper', b2[0], k0, lx0, b2[3], uy0, uy1, 'bath2');          // bath2
-    piece('oakWidePlank', 'upper', lx0, k0, holeU.x0, k1, uy0, uy1, 'landing');           // landing west strip
-    piece('oakWidePlank', 'upper', holeU.x0, k0, holeU.x1 + IT, holeU.z0, uy0, uy1, 'landing'); // landing north of stair
+    piece('oakWidePlank', 'upper', xi0, k0, lx0, k1, uy0, uy1, 'bed3');                    // bed3 (incl. the eave closet)
+    piece('oakWidePlank', 'upper', lx0, k0, holeU.x0, k1, uy0, uy1, 'landing');           // corridor west part + closet pocket
+    piece('oakWidePlank', 'upper', holeU.x0, k0, holeU.x1 + IT, holeU.z0, uy0, uy1, 'landing'); // corridor north of the stair head
     piece('oakWidePlank', 'upper', holeU.x1 + IT, k0, xi1, k1, uy0, uy1, 'bed4');         // bed4
     // eave zones behind knee walls (plywood, not walkable)
     box('plywood', 'upper', xi0, uy0, zi0, xi1, uy1, k0, { noCast: true });
@@ -760,7 +764,7 @@ export async function build(ctx) {
     }
     // extra walls: short wall with the basement door (z = 3.90) and the stair's west wall
     parts.push({ id: 'basement_head', axis: 'x', c: SD.zTop, a0: SU.x0 - IT / 2, a1: SU.x1 - IT / 2, floor: 'main', y0: yM, y1: yMC, faces: { neg: {}, pos: { skip: true } } });
-    parts.push({ id: 'stair_w', axis: 'z', c: SU.x0, a0: SD.zTop + IT / 2, a1: stairWEnd, floor: 'main', y0: yM, y1: yMC, faces: { neg: {}, pos: { skip: true } } });
+    parts.push({ id: 'stair_w', axis: 'z', c: SU.x0, a0: SD.zTop + IT / 2, a1: zi1, floor: 'main', y0: yM, y1: yMC, faces: { neg: {}, pos: { skip: true } } }); // V15: solid all the way to the front wall (video: west side of the stair is a wall)
     // upper partitions
     const rawU = (P.walls.upper || []).map((w) => {
       const axis = Math.abs(w.a[1] - w.b[1]) < 1e-6 ? 'x' : 'z';
@@ -774,12 +778,12 @@ export async function build(ctx) {
         return v;
       };
       w.a0 = fix(w.a0, true); w.a1 = fix(w.a1, false);
-      if (w.id === 'u_bath2_s') w.a0 -= IT; // close the bath2 corner
       w.y0 = yU;
       if (w.axis === 'z') { w.profile = true; w.y1 = yU + P.upperFlatCeil; }
       else w.y1 = yU + Math.max(P.upperCeilAt(w.c - IT / 2), P.upperCeilAt(w.c + IT / 2));
       w.faces = { neg: {}, pos: {} };
       if (w.id === 'u_landing_bed4') w.faces.neg.clip = [w.a0, holeU.z0];
+      if (w.id === 'u_stair_w') w.faces.pos = { skip: true }; // stair-shaft side: no baseboard
       parts.push(w);
     }
   });
@@ -917,11 +921,9 @@ export async function build(ctx) {
     bath1: { hingeAtMin: true, swing: -1 },     // into bath (north)
     bed2: { hingeAtMin: false, swing: -1 },     // into bed2 (west), hinge south
     bed1: { hingeAtMin: true, swing: -1 },      // into bed1 (west), hinge north
-    // pair of half-width leaves swinging into the stairwell (south). A single 0.8 m leaf swinging south would hit the
-    // soffit under the up-stair (2.52 m at z 4.5 vs leaf top 2.58); swinging north it blocked the hall→living opening.
-    // Each half leaf reaches only z ≈ 4.3 (soffit ≈ 2.67 m) and the 0.7 m gap between them keeps the stair passable.
-    basement: { pair: true, swing: 1, closed: true },
-    bed3: { hingeAtMin: false, swing: -1 },     // into bed3 (west), hinge south
+    // V15 (video V2 t=24-27): a plain white door in the hall pocket that swings toward the hall (north), hinged on the west jamb
+    basement: { hingeAtMin: true, swing: -1, closed: true },
+    bed3: { hingeAtMin: true, swing: -1 },      // into bed3 (west), hinge north (V15: leaf parks along the eave-closet side, the nav line to the room stays free)
     bed4: { hingeAtMin: true, swing: 1 },       // into bed4 (east), hinge north
   };
 
@@ -964,7 +966,7 @@ export async function build(ctx) {
         const fcC = side < 0 ? t0 : t1;
         for (const [s, e] of subRanges(ra0, ra1, ops.map((o) => [o.a0 - PLINTH_W, o.a1 + PLINTH_W]))) {
           // split the run at room boundaries along the wall, skipping bath stretches
-          const cuts = (w.axis === 'x' ? MAIN_XCUTS : MAIN_ZCUTS).concat(w.floor === 'upper' ? [1.90, 3.20, P.f(13), P.f(18)] : []).filter((v) => v > s + 1e-3 && v < e - 1e-3).sort((a, b) => a - b);
+          const cuts = (w.axis === 'x' ? MAIN_XCUTS : MAIN_ZCUTS).concat(w.floor === 'upper' ? [1.90, 2.60, 2.90, 3.50, 3.90, P.f(18)] : []).filter((v) => v > s + 1e-3 && v < e - 1e-3).sort((a, b) => a - b);
           let a = s;
           for (const cpos of cuts.concat([e])) {
             const mid = (a + cpos) / 2, off = fcC + side * 0.05;
@@ -1017,12 +1019,6 @@ export async function build(ctx) {
     }
   });
 
-  /* ---------------------------------------------------------------- header over the open bottom of the main stair */
-  safe('stairHeader', () => {
-    box('plasterWall', 'main', SU.x0 - IT / 2, yM + 2.15, stairWEnd, SU.x0 + IT / 2, yMC, zi1, { room: 'hall' });
-    bbox('paintedTrim', 'main', SU.x0 - IT / 2 - 0.016, yM + 2.15 - 0.03, stairWEnd, SU.x0 + IT / 2 + 0.016, yM + 2.15, zi1, Object.assign({ room: 'hall' }, F_TRIM), 0.004, 'z');
-  });
-
   /* ---------------------------------------------------------------- exterior wall baseboards (inside) */
   safe('extBaseboards', () => {
     const cutsFor = (wid, floor) => wallOpen(wid, floor, ['door']).map((o) => [o.a0 - PLINTH_W, o.a1 + PLINTH_W]);
@@ -1030,7 +1026,7 @@ export async function build(ctx) {
     const R1 = P.rooms.main.bath1 && P.rooms.main.bath1.r;
     const bathX = R1 ? [[R1[0] - IT / 2, R1[2] + IT / 2]] : [];
     for (const [s, e] of subRanges(xi0, xi1, cutsFor('ext_N', 'main').concat(bathX))) splitX([s, 0, 0, e, 0, 0], (b) => baseRun('main', 'x', zi0, 1, b[0], b[3], yM));
-    for (const [s, e] of subRanges(xi0, xi1, cutsFor('ext_S', 'main').concat([[holeU.x0, holeU.x1]]))) splitX([s, 0, 0, e, 0, 0], (b) => baseRun('main', 'x', zi1, -1, b[0], b[3], yM));
+    for (const [s, e] of subRanges(xi0, xi1, cutsFor('ext_S', 'main').concat([[holeU.x0 - 0.02, xE + 0.02]]))) splitX([s, 0, 0, e, 0, 0], (b) => baseRun('main', 'x', zi1, -1, b[0], b[3], yM));
     for (const [s, e] of subRanges(zi0, zi1, cutsFor('ext_W', 'main'))) splitZ([0, 0, s, 0, 0, e], (b) => baseRun('main', 'z', xi0, 1, b[2], b[5], yM));
     for (const [s, e] of subRanges(zi0, zi1, cutsFor('ext_E', 'main'))) splitZ([0, 0, s, 0, 0, e], (b) => baseRun('main', 'z', xi1, -1, b[2], b[5], yM));
     // upper: gable faces between the knee walls
@@ -1043,11 +1039,10 @@ export async function build(ctx) {
     const kh = yU + kneeH;
     const segsS = [[xi0, holeU.x0], [holeU.x1, xi1]];
     // north knee wall
-    const UCUTS = [1.90, P.f(13), P.f(18)];
+    const UCUTS = [1.90, 3.50, P.f(18)];
     splitX([xi0, yU, k0 - IT / 2, xi1, kh, k0 + IT / 2], (b) => box('plasterWall', 'upper', ...b, {}), UCUTS);
     col(xi0, yU, k0 - IT / 2, xi1, kh + 0.3, k0 + IT / 2);
-    const b2r = P.rooms.upper.bath2 ? P.rooms.upper.bath2.r : [1.90, k0, P.f(13), 3.20];
-    for (const [a, b] of subRanges(xi0, xi1, [[b2r[0] - IT / 2, b2r[2] + IT / 2]])) splitX([a, 0, 0, b, 0, 0], (q) => baseRun('upper', 'x', k0 + IT / 2, 1, q[0], q[3], yU), UCUTS);
+    splitX([xi0, 0, 0, xi1, 0, 0], (q) => baseRun('upper', 'x', k0 + IT / 2, 1, q[0], q[3], yU), UCUTS);
     // south knee wall (gap at the stair shaft)
     for (const [a, b] of segsS) {
       splitX([a, yU, k1 - IT / 2, b, kh, k1 + IT / 2], (q) => box('plasterWall', 'upper', ...q, {}), UCUTS);
@@ -1059,7 +1054,7 @@ export async function build(ctx) {
     const bot = [[k0, kh], [flatZ0, yU + P.upperFlatCeil], [flatZ1, yU + P.upperFlatCeil], [k1, kh]];
     const prof = bot.concat(bot.slice().reverse().map(([z, y]) => [z, y + cT]));
     // split along x at the partitions so every ceiling piece carries its room tag
-    { let xa = xi0; for (const xc of [1.90, P.f(13), P.f(18), xi1]) { add(extrudeZX(prof, [], xa, xc - xa), 'ceilingPlaster', 'upper', F_CEIL); xa = xc; } }
+    { let xa = xi0; for (const xc of [1.90, 3.50, P.f(18), xi1]) { add(extrudeZX(prof, [], xa, xc - xa), 'ceilingPlaster', 'upper', F_CEIL); xa = xc; } }
     // stair-shaft: sloped ceiling over the stair below the south eave + side walls
     const sb = [[k1 - 0.001, kh], [zi1, roofUnder(zi1)]];
     const sprof = sb.concat(sb.slice().reverse().map(([z, y]) => [z, y + cT]));
@@ -1071,57 +1066,149 @@ export async function build(ctx) {
     }
   });
 
-  /* =================================================================== 9. STAIRS */
-  safe('stairUp', () => {
-    const x0 = hx0, x1 = hx1;
-    for (let i = 1; i <= upN - 1; i++) {
-      const zf = upZB - (i - 1) * upG;        // riser face / tread front
-      const yt = SU.yBottom + i * upR;
-      const xa = i <= 2 ? x0 - 0.02 : x0;     // bottom two treads: return nosing on the open side
-      // solid white-oak tread with a rounded (chamfered) nosing, white painted riser
-      bbox('oakSolid', 'main', xa, yt - 0.032, zf - upG, x1, yt, Math.min(zf + 0.025, zi1), { room: 'hall' }, 0.006, 'x', 'x');
-      box('paintedTrim', 'main', x0, yt - upR, zf - 0.02, x1, yt - 0.032, zf, { room: 'hall' }); // riser i
-      if (i <= 2) box('paintedTrim', 'main', x0, yM, zf - upG, x1, yt - 0.032, zf - 0.02, { room: 'hall' }); // solid boxed steps
-    }
-    // top riser (to the upper floor)
-    box('paintedTrim', 'main', x0, SU.yBottom + (upN - 1) * upR, upZT - 0.0, x1, SU.yTop, upZT + 0.02, { room: 'hall' });
-    // stair soffit (drywall underside, seen from the basement stair)
-    const sA = [0, upLine(upZT) - 0.30, upZT], zEnd = upZB - upG * (0.30 - upR) / upR;
-    const sB = [0, yM, zEnd];
-    const sg = beamGeo([(x0 + x1) / 2, sA[1] - 0.006, upZT], [(x0 + x1) / 2, sB[1] - 0.006, zEnd], x1 - x0, 0.012);
-    add(sg, 'plasterWall', 'main', { room: 'hall' });
-    // skirt boards along both walls following the nosing line
-    const skirt = (x, za, zb) => {
-      const g = beamGeo([x, upLine(za) + 0.04 - 0.11, za], [x, upLine(zb) + 0.04 - 0.11, zb], 0.016, 0.26);
-      add(g, 'paintedTrim', 'main', { room: 'hall', noCast: true });
+  /* ---------------------------------------------------------------- upper closets (V15, video V1 t=88-103): bifold-door fronts */
+  // Surface-mounted bifold pairs on the corridor / bedroom 3 partitions (the closets behind are solid: not enterable).
+  safe('upperClosets', () => {
+    // axis 'x' wall at z = c; the front faces `side` (+1 = toward +z). x0..x1 = door span, h = door height.
+    const front = (room, c, side, x0, x1, h, y0 = yU) => {
+      const zf = c + side * (IT / 2), F = { room, noCast: true };
+      const w = x1 - x0, T2 = 0.03;
+      const zb0 = side > 0 ? zf : zf - T2, zb1 = side > 0 ? zf + T2 : zf;
+      // casing (legs + head), same family as the door trims
+      bbox('paintedTrim', 'upper', x0 - 0.075, y0, side > 0 ? zf : zf - 0.03, x0, y0 + h + 0.09, side > 0 ? zf + 0.03 : zf, F, 0.003, 'y');
+      bbox('paintedTrim', 'upper', x1, y0, side > 0 ? zf : zf - 0.03, x1 + 0.075, y0 + h + 0.09, side > 0 ? zf + 0.03 : zf, F, 0.003, 'y');
+      bbox('paintedTrim', 'upper', x0 - 0.075, y0 + h, side > 0 ? zf : zf - 0.03, x1 + 0.075, y0 + h + 0.09, side > 0 ? zf + 0.03 : zf, F, 0.003, 'x');
+      // four folded panels (2 pairs, closed): shaker panels with a recessed field
+      const pw = w / 4;
+      for (let i = 0; i < 4; i++) {
+        const xa = x0 + i * pw + 0.002, xb = x0 + (i + 1) * pw - 0.002;
+        bbox('paintedTrim', 'upper', xa, y0 + 0.02, zb0, xb, y0 + h - 0.01, zb1, F, 0.003, 'y');
+        for (const [ya, yb] of [[0.10, h * 0.46], [h * 0.50, h - 0.10]]) {
+          bbox('paintedTrim', 'upper', xa + 0.045, y0 + ya, side > 0 ? zb1 : zb0 - 0.006, xb - 0.045, y0 + yb, side > 0 ? zb1 + 0.006 : zb0, F, 0.002, 'y');
+        }
+      }
+      // top track + two small brass knobs at the meeting stiles
+      bbox('blackSteel', 'upper', x0, y0 + h - 0.012, side > 0 ? zf : zf - 0.012, x1, y0 + h, side > 0 ? zf + 0.012 : zf, F, 0.001, 'x');
+      for (const xk of [x0 + w / 2 - 0.05, x0 + w / 2 + 0.05]) add(cylGeo([xk, y0 + h * 0.5, zf + side * 0.03], [xk, y0 + h * 0.5, zf + side * 0.045], 0.011, 10), 'brushedBrass', 'upper', F);
     };
-    skirt(x1 - 0.008, upZB, upZT + 0.02);
-    skirt(x0 + 0.008, stairWEnd, upZT + 0.02);
-    // wall-side handrail: solid oak (round, with returns) on black steel brackets — east wall
-    const rx = x1 - 0.075, rh = 0.86;
-    const za = upZB - 0.15, zb = upZT + 0.10;
-    const HR = { room: 'hall', noCast: true };
-    add(projUV(cylGeo([rx, upLine(za) + rh, za], [rx, upLine(zb) + rh, zb], 0.025, 20), 'z'), 'oakSolid', 'main', HR);
-    for (const zz of [za, zb]) add(cylGeo([rx, upLine(zz) + rh, zz], [x1 - 0.004, upLine(zz) + rh, zz], 0.025, 16), 'oakSolid', 'main', HR); // wall returns
-    for (const zz of [za + 0.25, (za + zb) / 2, zb - 0.25]) {
-      const yy = upLine(zz) + rh - 0.06;
-      add(cylGeo([x1, yy, zz], [rx, yy, zz], 0.008, 10), 'blackSteel', 'main', HR);
-      add(cylGeo([rx, yy, zz], [rx, yy + 0.035, zz], 0.008, 10), 'blackSteel', 'main', HR);
-      add(cylGeo([x1, yy, zz], [x1 - 0.008, yy, zz], 0.03, 16), 'blackSteel', 'main', HR);
+    front('landing', 2.90, 1, 4.10, 5.30, 1.96);   // corridor closet (north side of the corridor)
+    front('landing', 3.90, -1, 3.66, 4.46, 1.98);  // closet pocket west of the stair shaft (south side of the corridor)
+    front('bed3', 2.60, 1, 2.05, 3.35, 1.62);      // deep eave closet in the NE corner of bedroom 3
+  });
+
+  /* =================================================================== 9. STAIRS */
+  // polygon prism (pts = [[x, z], …] in world metres) from y0 to y1
+  const polyPrism = (mat, floor, pts, y0, y1, f) => {
+    if (!(y1 - y0 > 1e-4) || pts.length < 3) return;
+    const sh = new T.Shape(); sh.moveTo(pts[0][0], -pts[0][1]);
+    for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], -pts[i][1]);
+    sh.closePath();
+    const g = new T.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false, steps: 1, curveSegments: 1 });
+    g.rotateX(-Math.PI / 2); g.translate(0, y0, 0); // shape (x, -z) → world (x, ·, z); depth → +y
+    const c = clean(g); c.computeVertexNormals(); add(projUV(c, 'x'), mat, floor, f);
+  };
+  // invisible walkable triangles [[a, b, c], …] (points [x, y, z]); winding fixed so every normal faces up
+  const rampTris = (tris) => {
+    const v = [];
+    for (const [a, b, c0] of tris) {
+      let c = c0, bb = b;
+      const ny = (b[2] - a[2]) * (c0[0] - a[0]) - (b[0] - a[0]) * (c0[2] - a[2]);
+      if (ny < 0) { bb = c0; c = b; }
+      v.push(...a, ...bb, ...c);
     }
-    // walkable ramps (invisible): main run + side entry at the open bottom
-    add(beamGeo([(x0 + x1) / 2 - 0.02, upLine(zi1) - 0.01, zi1], [(x0 + x1) / 2 - 0.02, SU.yTop - 0.01, upZT], x1 - x0 + 0.04, 0.02), 'invisible', 'main', F_RAMP);
-    const sideZ0 = stairWEnd + 0.02, sideZ1 = zi1;
-    const sx0 = x0 - 0.32;
-    const q = new T.BufferGeometry();
-    const v = [
-      [sx0, yM + 0.002, sideZ0], [sx0, yM + 0.002, sideZ1], [x0 + 0.02, upLine(sideZ1), sideZ1],
-      [sx0, yM + 0.002, sideZ0], [x0 + 0.02, upLine(sideZ1), sideZ1], [x0 + 0.02, upLine(sideZ0), sideZ0],
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(v), 3));
+    g.computeVertexNormals();
+    g.setAttribute('uv', new T.BufferAttribute(new Float32Array(v.length / 3 * 2), 2));
+    add(g, 'invisible', 'main', F_RAMP);
+  };
+  const quadTris = (x0, y0, x1, y1, za, zb) => [[[x0, y0, za], [x0, y0, zb], [x1, y1, zb]], [[x0, y0, za], [x1, y1, zb], [x1, y1, za]]];
+
+  safe('stairUp', () => {
+    const ST = { room: 'hall' };
+    const xa = hx0, xb = xE, TB = 0.032; // straight flight spans x hx0 … xE (the east end is hidden in the wall / stringer)
+    // ---- 2 rectangular treads running WEST along the front wall: solid boxed steps (white-oak board + painted block)
+    for (let i = 1; i <= nLow; i++) {
+      const xr = xE - (i - 1) * lowG, xl = xr - lowG, yt = treadY(i);
+      bbox('oakSolid', 'main', xl, yt - TB, upZB, xr + 0.02, yt, zi1, ST, 0.006, 'z', 'z');
+      box('paintedTrim', 'main', xl, yM, upZB, xr, yt - TB, zi1, ST);
+    }
+    // ---- 3 winders: pie-shaped treads turning RIGHT around the inner corner (xW, upZB) in the SW corner (under the window)
+    const dxw = xW - hx0, pv = [xW, upZB];
+    const zAt = (deg) => Math.min(zi1, upZB + dxw / Math.tan(deg * Math.PI / 180)); // ray `deg` from due south meets the west wall here
+    const wp = [
+      [pv, [xW, zi1], [hx0, zi1], [hx0, zAt(30)]],
+      [pv, [hx0, zAt(30)], [hx0, zAt(60)]],
+      [pv, [hx0, zAt(60)], [hx0, upZB]],
     ];
-    q.setAttribute('position', new T.BufferAttribute(new Float32Array(v.flat()), 3));
-    q.computeVertexNormals();
-    q.setAttribute('uv', new T.BufferAttribute(new Float32Array(12), 2));
-    add(q, 'invisible', 'main', F_RAMP);
+    wp.forEach((pts, j) => {
+      const yt = treadY(nLow + 1 + j);
+      polyPrism('oakSolid', 'main', pts, yt - TB, yt, ST);
+      polyPrism('paintedTrim', 'main', pts, yM, yt - TB, ST);
+    });
+    // ---- straight flight north: treads 6 … 13 (+ the upper floor as step 14). Riser 6 is a solid wall down to the floor: it is the
+    // boxed stringer wall that closes the north side of the 2 bottom treads + winders (seen from the entry)
+    for (let k = k6; k <= k6 + nStr - 2; k++) {
+      const zf = upZB - (k - k6) * upG, yt = treadY(k);
+      bbox('oakSolid', 'main', xa, yt - TB, zf - upG, xb, yt, zf + 0.025, ST, 0.006, 'x', 'x');
+      box('paintedTrim', 'main', xa, k === k6 ? yM : yt - upR, zf - 0.02, xb, yt - TB, zf, ST);
+    }
+    box('paintedTrim', 'main', xa, treadY(upN - 1), upZT, xb, SU.yTop, upZT + 0.02, ST); // top riser (to the upper floor)
+    // stair soffit (drywall underside of the straight flight, seen from the basement stair)
+    { const yA = upLine(upZT) - 0.30, yB2 = upLine(upZB) - 0.30;
+      add(beamGeo([(xa + xb) / 2, yA - 0.006, upZT], [(xa + xb) / 2, yB2 - 0.006, upZB], xb - xa, 0.012), 'plasterWall', 'main', ST); }
+    // skirt boards along the walls following the nosing line
+    const skirt = (x, za, zb) => add(beamGeo([x, upLine(za) + 0.04 - 0.11, za], [x, upLine(zb) + 0.04 - 0.11, zb], 0.016, 0.26), 'paintedTrim', 'main', { room: 'hall', noCast: true });
+    skirt(hx0 + 0.008, upZB, upZT + 0.02);
+    skirt(hx1 - 0.008, zOpen, upZT + 0.02);
+    // ---- EAST side of the flight: boxed stringer wall (cream) + oak cap + wooden newels + twisted iron balusters + oak top rail
+    // from the winder corner north to z = zOpen; beyond it the east side is a solid wall (w_hall_east). Open to the living room.
+    const top = (z) => upLine(z) + 0.05;
+    add(extrudeZX([[upZB + 0.02, yM], [zOpen, yM], [zOpen, top(zOpen)], [upZB + 0.02, top(upZB + 0.02)]], [], hx1, IT), 'plasterWall', 'main', ST);
+    add(beamGeo([xE, top(upZB) + 0.012, upZB + 0.02], [xE, top(zOpen) + 0.012, zOpen], 0.15, 0.026), 'oakSolid', 'main', { room: 'hall', noCast: true });
+    const RH = 0.84, zA = upZB + 0.06, zBn = zOpen + 0.05;
+    const newel = (z, yb) => {
+      const y1n = top(z) + RH + 0.075;
+      bbox('oakSolid', 'main', xE - 0.05, yb, z - 0.05, xE + 0.05, y1n, z + 0.05, ST, 0.005, 'y');
+      bbox('oakSolid', 'main', xE - 0.062, y1n, z - 0.062, xE + 0.062, y1n + 0.03, z + 0.062, ST, 0.008, 'y');
+      bbox('oakSolid', 'main', xE - 0.03, y1n + 0.03, z - 0.03, xE + 0.03, y1n + 0.07, z + 0.03, ST, 0.012, 'y');
+    };
+    newel(zA, yM); newel(zBn, top(zBn) - 0.25);
+    add(projUV(beamGeo([xE, top(zA) + RH, zA], [xE, top(zBn) + RH, zBn], 0.062, 0.05), 'z'), 'oakSolid', 'main', { room: 'hall', noCast: true });
+    { const n = Math.max(2, Math.round((zA - zBn) / 0.115));
+      for (let i = 1; i < n; i++) {
+        const z = zA + (zBn - zA) * i / n, yb = top(z) + 0.02, yt = top(z) + RH - 0.03;
+        add(cylGeo([xE, yb, z], [xE, yt, z], 0.0085, 8), 'blackSteel', 'main', { room: 'hall', noCast: true });
+        add(cylGeo([xE, (yb + yt) / 2 - 0.05, z], [xE, (yb + yt) / 2 + 0.05, z], 0.014, 8), 'blackSteel', 'main', { room: 'hall', noCast: true }); // twist knuckle
+      } }
+    col(hx1, yM, zOpen, xE + 0.06, yMC, upZB + 0.11);
+    // ---- wall-side handrail along the closed east wall (solid oak, round, on black steel brackets)
+    { const rx = hx1 - 0.075, rh = 0.86, za = zOpen + 0.02, zb = upZT + 0.10, HR = { room: 'hall', noCast: true };
+      add(projUV(cylGeo([rx, upLine(za) + rh, za], [rx, upLine(zb) + rh, zb], 0.025, 20), 'z'), 'oakSolid', 'main', HR);
+      for (const zz of [za, zb]) add(cylGeo([rx, upLine(zz) + rh, zz], [hx1 - 0.004, upLine(zz) + rh, zz], 0.025, 16), 'oakSolid', 'main', HR);
+      for (const zz of [za + 0.25, (za + zb) / 2, zb - 0.25]) {
+        const yy = upLine(zz) + rh - 0.06;
+        add(cylGeo([hx1, yy, zz], [rx, yy, zz], 0.008, 10), 'blackSteel', 'main', HR);
+        add(cylGeo([rx, yy, zz], [rx, yy + 0.035, zz], 0.008, 10), 'blackSteel', 'main', HR);
+        add(cylGeo([hx1, yy, zz], [hx1 - 0.008, yy, zz], 0.03, 16), 'blackSteel', 'main', HR);
+      } }
+    // ---- colliders: the stringer wall at riser 6 (the winders / straight flight are climbed over it) 
+    col(hx0, yM, upZB - 0.04, xE, treadY(k6), upZB);
+    // ---- walkable ramps (invisible): entry step, 2 rect treads, the winder fan, the straight flight
+    const y3 = treadY(nLow + 1), y6 = treadY(k6), ymid = (y3 + y6) / 2;
+    const zS = zi1 - 0.02, zN = upZB + 0.01;
+    const yw = (deg) => y3 + (y6 - y3) * deg / 90;
+    const Ew = (deg) => [hx0 + 0.01, yw(deg), Math.min(zS, upZB + dxw / Math.tan(deg * Math.PI / 180))];
+    const eDeg = Math.atan2(dxw, zS - upZB) * 180 / Math.PI;
+    rampTris([].concat(
+      quadTris(xE + 0.18, yM, xE, treadY(1), zN, zS),
+      quadTris(xE, treadY(1), xW, y3, zN, zS),
+      [[[xW, ymid, upZB + 0.01], [xW, y3, zS], [hx0 + 0.01, yw(eDeg), zS]],
+       [[xW, ymid, upZB + 0.01], [hx0 + 0.01, yw(eDeg), zS], Ew(30)],
+       [[xW, ymid, upZB + 0.01], Ew(30), Ew(60)],
+       [[xW, ymid, upZB + 0.01], Ew(60), [hx0 + 0.01, y6, upZB + 0.01]]],
+    ));
+    add(beamGeo([(xa + xE - 0.04) / 2, upLine(upZB) - 0.01, upZB + 0.02], [(xa + xE - 0.04) / 2, SU.yTop - 0.01, upZT], xE - 0.04 - xa, 0.02), 'invisible', 'main', F_RAMP);
   });
 
   safe('stairDown', () => {
@@ -1135,51 +1222,42 @@ export async function build(ctx) {
     for (let i = 1; i <= dnN - 1; i++) {
       const zn = dnZT + (i - 1) * dnG;
       const yt = SD.yTop - i * dnR;
-      bbox('oakSolid', 'basement', x0 + 0.01, yt - 0.04, zn - 0.025, x1 - 0.01, yt, zn + dnG - 0.005, {}, 0.005, 'x', 'x');
+      bbox('oakSolid', 'basement', x0 + 0.01, yt - 0.04, zn - 0.025, x1 - 0.01, yt, zn + dnG - 0.005, {}, 0.005, 'x', 'x'); // (video: treads painted gray; the style keeps the oak look)
     }
-    // handrails: east full, west stops two treads early (exit to the side)
     const line = (z) => SD.yTop - dnR - (z - dnZT) * dnR / dnG;
-    const rh = 0.86;
-    // black steel pipe rails on square posts (finished-industrial), oak-capped
-    for (const [xr, zEnd] of [[x1 + 0.03, dnZB - 0.05], [x0 - 0.03, dnZB - 2 * dnG]]) {
-      const za = dnZT + 0.10;
-      add(projUV(cylGeo([xr, line(za) + rh, za], [xr, line(zEnd) + rh, zEnd], 0.022, 16), 'z'), 'oakSolid', 'basement', { noCast: true });
-      for (const zp of [za, zEnd]) bbox('blackSteel', 'basement', xr - 0.025, line(zp) - 0.02, zp - 0.025, xr + 0.025, line(zp) + rh - 0.02, zp + 0.025, {}, 0.003, 'y');
-      bbox('blackSteel', 'basement', xr - 0.025, yB, zEnd - 0.025, xr + 0.025, line(zEnd), zEnd + 0.025, {}, 0.003, 'y');
-      // intermediate pickets (thin black bars) between the posts
-      const nP = Math.max(1, Math.floor(Math.abs(zEnd - za) / 0.12));
-      for (let k = 1; k < nP; k++) {
-        const zz = za + (zEnd - za) * k / nP;
-        bbox('blackSteel', 'basement', xr - 0.007, line(zz) + 0.06, zz - 0.007, xr + 0.007, line(zz) + rh - 0.02, zz + 0.007, { noCast: true }, 0.001, 'y');
+    // ---- WEST (right-hand when descending toward the front): solid enclosing wall under the main floor + wall-mounted hand rail
+    box('plasterWall', 'basement', SU.x0 - IT / 2, yB, dnZT - IT / 2, SU.x0 + IT / 2, yBC, zi1, { room: 'basement' });
+    col(SU.x0 - IT / 2, yB, dnZT, SU.x0 + IT / 2, yM, zi1);
+    { const rh = 0.86, rx = x0 + 0.075, za = dnZT + 0.10, zb = dnZB - 0.45, HR = { noCast: true };
+      add(projUV(cylGeo([rx, line(za) + rh, za], [rx, line(zb) + rh, zb], 0.024, 16), 'z'), 'oakSolid', 'basement', HR);
+      for (const zz of [za, zb]) add(cylGeo([rx, line(zz) + rh, zz], [x0 - 0.004, line(zz) + rh, zz], 0.024, 12), 'oakSolid', 'basement', HR);
+      for (const zz of [za + 0.3, (za + zb) / 2, zb - 0.3]) {
+        const yy = line(zz) + rh - 0.06;
+        add(cylGeo([x0, yy, zz], [rx, yy, zz], 0.008, 8), 'blackSteel', 'basement', HR);
+        add(cylGeo([rx, yy, zz], [rx, yy + 0.035, zz], 0.008, 8), 'blackSteel', 'basement', HR);
+      } }
+    // ---- EAST (left-hand): wood LATTICE guard (open slats) between posts, oak top rail; stops two treads before the bottom (exit east)
+    { const xl = x1 + 0.02, zS0 = dnZT + 0.05, zE = dnZB - 2 * dnG, H = 0.92, h0 = 0.07, h1 = H - 0.05, L = zE - zS0;
+      const P = (t, h) => [xl, line(zS0 + t) + h, zS0 + t];
+      const LF = { noCast: true };
+      for (const zp of [zS0, zE]) { // square painted posts
+        bbox('paintedTrim', 'basement', xl - 0.04, line(zp) - 0.02, zp - 0.04, xl + 0.04, line(zp) + H + 0.02, zp + 0.04, {}, 0.004, 'y');
+        if (zp === zE) bbox('paintedTrim', 'basement', xl - 0.04, yB, zp - 0.04, xl + 0.04, line(zp), zp + 0.04, {}, 0.004, 'y');
       }
+      add(projUV(cylGeo(P(0, H), P(L, H), 0.026, 14), 'z'), 'oakSolid', 'basement', LF);                 // top rail
+      add(beamGeo(P(0, 0.05), P(L, 0.05), 0.045, 0.07), 'paintedTrim', 'basement', LF);                    // bottom rail
+      const step = 0.115, span = h1 - h0;
+      for (let c = -span; c < L; c += step) {
+        const ta = Math.max(0, c), tb = Math.min(L, c + span);
+        if (tb - ta < 0.03) continue;
+        add(beamGeo(P(ta, h0 + (ta - c)), P(tb, h0 + (tb - c)), 0.012, 0.03), 'paintedTrim', 'basement', LF);   // "/" slats
+        add(beamGeo(P(ta, h1 - (ta - c)), P(tb, h1 - (tb - c)), 0.012, 0.03), 'paintedTrim', 'basement', LF);   // "\" slats
+      }
+      col(x1, yB, dnZT, x1 + 0.07, yM + 0.9, zE);
     }
-    col(x1 + 0.0, yB, dnZT, x1 + 0.07, yM + 0.9, zi1);
-    col(x0 - 0.07, yB, dnZT, x0, yM + 0.9, dnZB - 2 * dnG);
     // ramp
     const z0 = dnZT - 0.12;
     add(beamGeo([(x0 + x1) / 2, SD.yTop - dnR + (dnZT - z0) * dnR / dnG - 0.01, z0], [(x0 + x1) / 2, yB - 0.01, dnZB], x1 - x0, 0.02), 'invisible', 'basement', F_RAMP);
-  });
-
-  safe('guardrail', () => {
-    // landing guardrail along the west edge of the stair opening (x = SU.x0): square white newels with oak caps,
-    // slim black steel balusters, solid oak handrail, white shoe rail
-    const xg = SU.x0, za = holeU.z0 + 0.02, zb = k1 - IT / 2;
-    const h = 0.92, GF = { room: 'landing' };
-    for (const zp of [za + 0.045, zb - 0.045]) {
-      bbox('paintedTrim', 'upper', xg - 0.045, yU, zp - 0.045, xg + 0.045, yU + h + 0.06, zp + 0.045, GF, 0.004, 'y');
-      bbox('paintedTrim', 'upper', xg - 0.052, yU + h - 0.02, zp - 0.052, xg + 0.052, yU + h + 0.0, zp + 0.052, GF, 0.003, 'y');
-      bbox('oakSolid', 'upper', xg - 0.058, yU + h + 0.06, zp - 0.058, xg + 0.058, yU + h + 0.09, zp + 0.058, GF, 0.008, 'z', 'x');
-    }
-    bbox('paintedTrim', 'upper', xg - 0.03, yU, za + 0.09, xg + 0.03, yU + 0.045, zb - 0.09, GF, 0.004, 'z');
-    // handrail: rounded oak (chamfered box with generous bevel) + black sub-rail
-    bbox('oakSolid', 'upper', xg - 0.034, yU + h - 0.045, za + 0.09, xg + 0.034, yU + h + 0.012, zb - 0.09, GF, 0.012, 'z', 'z');
-    bbox('blackSteel', 'upper', xg - 0.012, yU + h - 0.07, za + 0.09, xg + 0.012, yU + h - 0.045, zb - 0.09, GF, 0.002, 'z');
-    const n = Math.max(2, Math.floor((zb - za - 0.18) / 0.115));
-    for (let i = 1; i < n; i++) {
-      const zz = za + 0.09 + i * (zb - za - 0.18) / n;
-      bbox('blackSteel', 'upper', xg - 0.008, yU + 0.045, zz - 0.008, xg + 0.008, yU + h - 0.07, zz + 0.008, { room: 'landing', noCast: !HI }, 0.0015, 'y');
-    }
-    col(xg - 0.06, yU, za, xg + 0.06, yU + h + 0.25, zb);
   });
 
   /* =================================================================== 8. WINDOWS */
@@ -1649,7 +1727,7 @@ export async function build(ctx) {
       // west wall (x = x0) between the hall→living casing and the front wall
       const ho = (openings['w_hall_east'] || []).find((o) => o.id === 'hall_living');
       const za = ho ? ho.a1 + CAS_W + 0.04 : z0;
-      panelWall('living', [x0, 0, 0], [0, 0, 1], [1, 0, 0], za, z1);
+      panelWall('living', [x0, 0, 0], [0, 0, 1], [1, 0, 0], za, Math.min(z1, zOpen - 0.12)); // V15: the west wall ends where the open stair begins
     }
     if (B1) {
       const [x0, z0, x1] = innerRect(B1.r);
@@ -1723,8 +1801,7 @@ export async function build(ctx) {
       living: [[6.6, 4.4], [8.1, 4.4], [6.6, 6.2], [8.1, 6.2]],
       // upper (flat band / slope)
       bed3: [[1.0, ridge], [2.95, 3.85]],
-      bath2: [[2.55, 2.75]],
-      landing: [[4.75, 3.40]],
+      landing: [[4.50, 3.40]],
       bed4: [[6.6, ridge], [8.2, ridge]],
     };
     const floorOf = (k) => (P.rooms.main[k] ? 'main' : P.rooms.upper[k] ? 'upper' : 'basement');

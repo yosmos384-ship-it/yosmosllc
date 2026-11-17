@@ -9,15 +9,16 @@
 //    of the same room (renders/sow/<room>.jpg, re-projected to the same portrait framing), drag slider + toggle.
 //    Opened from the panel, from a room-picker chip long-press (SOW mode) and from the renders viewer (SOW style).
 // All user-visible strings are Hebrew here and translated by i18n.js (DICT). No side effects at import.
-const BA_ROOMS = ['living', 'kitchen', 'bath1', 'bed1', 'bed3', 'bath2', 'street'];
-const ROOM_HE = { living: 'סלון', kitchen: 'מטבח', bath1: 'חדר רחצה 1', bed1: 'חדר שינה 1', bed3: 'חדר שינה 3', bath2: 'חדר רחצה 2', street: 'חזית ורחוב' };
+// V15: renders/sow/{living,kitchen,bed3,street} show the OLD layout → only the unchanged rooms stay in the before/after
+const BA_ROOMS = ['bath1', 'bed1'];
+const ROOM_HE = { living: 'סלון', kitchen: 'מטבח', bath1: 'חדר רחצה 1', bed1: 'חדר שינה 1', bed3: 'חדר שינה 3', street: 'חזית ורחוב' };
 // picker key → before / after room (rooms without a video frame map to the nearest one)
-const BA_MAP = { living: 'living', kitchen: 'kitchen', bath1: 'bath1', bed1: 'bed1', bed2: 'bed1', hall: 'living', bed3: 'bed3', bed4: 'bed3', landing: 'bed3', bath2: 'bath2', street: 'street', frontyard: 'street', backyard: 'street', basement: 'living', limo: 'street' };
+const BA_MAP = { bath1: 'bath1', bed1: 'bed1', bed2: 'bed1' };
 // how the SOW panorama is framed to match the video frame (radians relative to the panorama centre = the 360 node's
 // framed direction; vertical field of view in degrees). Tuned against renders/before/*.jpg.
 export const BA_VIEW = {
   living: { yaw: 0.05, pitch: -0.1, vfov: 108 }, kitchen: { yaw: -0.39, pitch: -0.12, vfov: 100 }, bath1: { yaw: 0.5, pitch: -0.2, vfov: 105 },
-  bed1: { yaw: -0.346, pitch: 0.1, vfov: 105 }, bed3: { yaw: 0, pitch: -0.05, vfov: 105 }, bath2: { yaw: -0.5, pitch: -0.12, vfov: 108 }, street: { yaw: 0.25, pitch: -0.05, vfov: 70 },
+  bed1: { yaw: -0.346, pitch: 0.1, vfov: 105 }, bed3: { yaw: 0, pitch: -0.05, vfov: 105 }, street: { yaw: 0.25, pitch: -0.05, vfov: 70 },
 };
 const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
@@ -161,7 +162,7 @@ export function installSowUI() {
   }
   function openPanel() { buildPanel(); panel.classList.add('show'); document.body.classList.add('sow-panel-open'); try { tour().dpad.release(); } catch (_) { } }
   function closePanel() { if (panel) panel.classList.remove('show'); document.body.classList.remove('sow-panel-open'); }
-  function hereBA() { try { const i = tour().roomInfo(); return BA_MAP[i.key] || (i.floor === 'outside' ? 'street' : 'living'); } catch (_) { return 'living'; } }
+  function hereBA() { try { const i = tour().roomInfo(); return BA_MAP[i.key] || 'bed1'; } catch (_) { return 'bed1'; } }
 
   /* ---------------- before / after */
   let ba = null; const baSt = { room: null, pos: 50, seq: 0, cache: new Map(), stats: { opens: 0, rendered: 0 } };
@@ -258,7 +259,7 @@ export function installSowUI() {
     } catch (e) { if (seq === baSt.seq) { msg('ההדמיה של שיפוץ לפי האקסל לחדר הזה עדיין בהכנה'); const g = cv.getContext('2d'); g.fillStyle = '#1a2230'; g.fillRect(0, 0, cv.width, cv.height); } }
   }
   function showRoom(room) {
-    if (!BA_ROOMS.includes(room)) room = 'living';
+    if (!BA_ROOMS.includes(room)) room = 'bed1';
     baSt.room = room;
     ba.querySelector('.ba-top b').textContent = 'לפני / אחרי · ' + ROOM_HE[room];
     for (const b of ba.querySelectorAll('.ba-chip')) b.classList.toggle('on', b.dataset.room === room);

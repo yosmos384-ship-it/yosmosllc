@@ -123,8 +123,12 @@ export function createMinimap(canvas, plan) {
       const S = plan.stairs && plan.stairs.up;
       if (S) {
         g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1;
-        const zA = Math.min(S.zBottom, S.zTop), zB = Math.max(S.zBottom, S.zTop), n = compact ? 5 : 10;
+        const zT = S.zTurn != null ? S.zTurn : Math.max(S.zBottom, S.zTop), zA = Math.min(zT, S.zTop), zB = Math.max(zT, S.zTop), n = compact ? 5 : 9;
         for (let i = 0; i <= n; i++) { const zz = zA + ((zB - zA) * i) / n; g.beginPath(); g.moveTo(X(S.x0), Y(zz)); g.lineTo(X(S.x1), Y(zz)); g.stroke(); }
+        if (S.zTurn != null) { // winder fan + 2 lower treads (V15 L-stair)
+          for (const zz of [S.zBottom - 0.25, S.zBottom - 0.5]) { g.beginPath(); g.moveTo(X(S.x0), Y(zz)); g.lineTo(X(S.x1), Y(zz)); g.stroke(); }
+          g.beginPath(); g.moveTo(X(S.x1), Y(zT)); g.lineTo(X(S.x0), Y(S.zBottom - 0.0)); g.stroke();
+        }
       }
     }
     // player + view cone

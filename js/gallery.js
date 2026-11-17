@@ -270,13 +270,16 @@ export function installGallery(opts = {}) {
     if (st.manifest) return Promise.resolve(st.manifest);
     if (st.mPromise) return st.mPromise;
     st.mPromise = fetch(opts.manifest || MANIFEST, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then((m) => { st.manifest = m; return m; })
+      .then((m) => { // V15: the pre-rendered 360s of rooms whose layout changed in v15 (L-stair / no upper bath / moved kitchen+living furniture / new stair window) are stale → hidden
+        const STALE = ['bath2', 'bed3', 'living', 'kitchen', 'street'];
+        try { m.rooms = (m.rooms || []).filter((r) => !STALE.includes(r.id)); for (const k of Object.keys(m.items || {})) if (STALE.includes(k.split('/')[1])) delete m.items[k]; } catch (_) {}
+        st.manifest = m; return m; })
       .catch((e) => { st.mPromise = null; throw e; });
     return st.mPromise;
   }
   const item = (s, r) => st.manifest && st.manifest.items && st.manifest.items[s + '/' + r];
   const nameOf = (o) => (o && (o[lang()] || o.he || o.en || o.id)) || '';
-  const roomList = (style) => ((st.manifest && st.manifest.rooms) || []).map((r) => r.id).filter((id) => item(style, id));
+  const roomList = (style) => ((st.manifest && st.manifest.rooms) || []).map((r) => r.id).filter((id) => id !== 'bath2' && item(style, id));
   let applyBusy = false;
   // V9: previous / next room of the current style (arrows, fast sideways swipe), wraps around
   function stepRoom(d) {

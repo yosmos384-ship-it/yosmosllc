@@ -77,10 +77,12 @@ function planBoxes(plan) {
   if (up && dn) {
     // basement head wall + stair west wall (main level) + upper knee walls
     wall('x', dn.zTop, up.x0, up.x1, IT, plan.mainFloor, plan.mainCeil, ops('basement_head', 'main'));
-    B(up.x0 - IT / 2, plan.mainFloor, dn.zTop, up.x0 + IT / 2, plan.mainCeil, up.zBottom - 0.52);
-    B(up.x1 - IT / 2, plan.mainFloor, dn.zTop, up.x1 + IT / 2, plan.mainCeil, D);
-    // up-stair mass as seen from the main floor (blocks LOS across it)
-    B(up.x0 + 0.05, plan.mainFloor + 0.5, dn.zTop + 0.05, up.x1 - 0.05, plan.mainFloor + 2.0, up.zBottom - 0.6);
+    B(up.x0 - IT / 2, plan.mainFloor, dn.zTop, up.x0 + IT / 2, plan.mainCeil, D);                    // V15: west wall of the stair, solid to the front wall
+    const zOpen = up.eastOpenFrom != null ? up.eastOpenFrom : 5.8;
+    B(up.x1 - IT / 2, plan.mainFloor, dn.zTop, up.x1 + IT / 2, plan.mainCeil, zOpen);                // east wall of the closed upper flight
+    B(up.x1 - IT / 2, plan.mainFloor, zOpen, up.x1 + IT / 2, plan.mainFloor + 1.9, up.zTurn || 6.27); // boxed stringer + balustrade
+    // up-stair mass as seen from the main floor (blocks LOS across it); the L-shaped lower part (steps + winders) is walkable
+    B(up.x0 + 0.05, plan.mainFloor + 0.5, dn.zTop + 0.05, up.x1 - 0.05, plan.mainFloor + 2.0, (up.zTurn || 6.27) - 0.05);
   }
   if (plan.kneeZ) for (const kz of plan.kneeZ) B(0, plan.upperFloor, kz - IT / 2, W, plan.upperFloor + (plan.kneeH || 1.2) + 0.3, kz + IT / 2);
   return out;
@@ -284,20 +286,32 @@ export function buildNavGraph(plan, ctx = {}) {
     links.push({ a: A, b: Bn, door: d.door ? d.id : null, opening: d.id });
   }
 
-  /* ---------- stairs */
+  /* ---------- stairs (V15: L-shaped winder stair; foot east of the stair beside the front door, in the living room) */
   const sx = (SU.x0 + SU.x1) / 2 + 0.03;
   const zBot = Math.min(SU.zBottom, D - 0.16);
-  const upBot = addNode({ id: 'stair:up:bottom', x: SU.x0 - 0.45, y: FL.main, z: zBot - 0.32, floor: 'main', room: 'hall', kind: 'stair', he: heOf.hall });
+  const rise = ((SU.yTop - SU.yBottom) / (SU.risers || 14));
+  const zTurn = SU.zTurn != null ? SU.zTurn : 6.27, xWin = SU.xWinder != null ? SU.xWinder : SU.x1 - 0.5;
+  const g8 = (zTurn - SU.zTop) / ((SU.straightRisers || 9) - 1);
+  const yS = (z) => SU.yBottom + 6 * rise + rise * (zTurn - z) / g8;             // straight flight, through the nosings
+  const upBot = addNode({ id: 'stair:up:bottom', x: SU.x1 + 0.46, y: FL.main, z: zTurn + 0.34, floor: 'main', room: 'living', kind: 'stair', he: heOf.living });
   const upTop = addNode({ id: 'stair:up:top', x: sx, y: FL.upper, z: SU.zTop - 0.38, floor: 'upper', room: 'landing', kind: 'stair', he: heOf.landing });
   const hallS = addNode({ id: 'hall:south', x: SU.x0 - 0.45, y: FL.main, z: (SD.zTop + zBot) / 2 + 0.1, floor: 'main', room: 'hall', kind: 'room' });
   void hallS;
+  const zc = zTurn + 0.34; // walking line along the 2 rectangular treads
   links.push({ a: upBot, b: upTop, stair: true, pts: [
-    { x: upBot.x, y: FL.main, z: upBot.z }, { x: SU.x0 + 0.3, y: FL.main + 0.3, z: zBot - 0.27 }, { x: sx, y: FL.main + 0.45, z: zBot - 0.45 },
-    { x: sx, y: FL.upper - 0.1, z: SU.zTop + 0.15 }, { x: upTop.x, y: FL.upper, z: upTop.z }] });
+    { x: upBot.x, y: FL.main, z: upBot.z },
+    { x: SU.x1 - 0.12, y: SU.yBottom + rise, z: zc },              // tread 1
+    { x: SU.x1 - 0.12 - (SU.x1 - xWin) / 2, y: SU.yBottom + 2 * rise, z: zc },  // tread 2
+    { x: xWin - 0.14, y: SU.yBottom + 3.6 * rise, z: zc + 0.16 },  // winders (outer line, turning right)
+    { x: SU.x0 + 0.22, y: SU.yBottom + 4.7 * rise, z: zTurn + 0.18 },
+    { x: SU.x0 + 0.30, y: yS(zTurn - 0.08), z: zTurn - 0.08 },
+    { x: sx, y: yS(zTurn - 0.5), z: zTurn - 0.5 },
+    { x: sx, y: yS(5.0), z: 5.0 }, { x: sx, y: yS(4.2), z: 4.2 },
+    { x: sx, y: FL.upper - 0.05, z: SU.zTop + 0.12 }, { x: upTop.x, y: FL.upper, z: upTop.z }] });
   const dnTop = byId.get('door:basement:p');
   const dnZB = SD.zBottom != null ? SD.zBottom : 7.05;
   const dnBot = addNode({ id: 'stair:down:bottom', x: sx - 0.03, y: FL.basement + 0.12, z: dnZB - 0.2, floor: 'basement', room: 'stairdn', transit: true, kind: 'stair', he: OUT_HE.stairdn });
-  const dnExit = addNode({ id: 'stair:down:exit', x: SU.x0 - 0.5, y: FL.basement, z: dnZB - 0.25, floor: 'basement', room: 'basement', kind: 'stair' });
+  const dnExit = addNode({ id: 'stair:down:exit', x: SU.x1 + 0.55, y: FL.basement, z: dnZB - 0.25, floor: 'basement', room: 'basement', kind: 'stair' }); // V15: exit EAST (west side of the basement stair is a wall, lattice on the east)
   if (dnTop) links.push({ a: dnTop, b: dnBot, stair: true, pts: [{ x: dnTop.x, y: dnTop.y, z: dnTop.z }, { x: dnBot.x, y: dnBot.y, z: dnBot.z }] });
   links.push({ a: dnBot, b: dnExit, stair: true });
 

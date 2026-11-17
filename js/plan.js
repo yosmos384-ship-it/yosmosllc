@@ -1,5 +1,7 @@
 // 3351 Eakin Rd — plan data (meters). x = east, z = south (street side), y = up.
-// Derived from the owner's layout PDF (30' x 24' Cape Cod, 1.5 story + full basement).
+// Derived from the owner's layout PDF (30' x 24' Cape Cod, 1.5 story + full basement), CORRECTED IN V15 from the two
+// walkthrough videos (video wins over the PDF): L-shaped winder stair beside the front door, no upper bathroom,
+// narrow upper corridor + 2 gable bedrooms, kitchen<->hall doorway, small stair window. See CHANGELOG-v15.md.
 const FT = 0.3048;
 const f = (v) => +(v * FT).toFixed(4);
 
@@ -34,9 +36,9 @@ const plan = {
       living:  { he: 'סלון', en: 'Living room', es: 'Sala',       r: [f(18),  f(10),  f(30), f(24)] },
     },
     upper: {
-      bed3:    { he: 'חדר שינה 3', en: 'Bedroom 3', es: 'Recámara 3', r: [0,      f(5),   f(13), f(19)] },
-      bath2:   { he: 'חדר רחצה 2', en: 'Bathroom 2', es: 'Baño 2', r: [1.90,   f(5),   f(13), 3.20]  }, // carved from bed3's NE corner. Plan shower 3.5'x4' sits in its NE corner (x 2.896..3.962, z 1.524..2.743); toilet + vanity west of it
-      landing: { he: 'מבואה', en: 'Landing', es: 'Descanso',      r: [f(13),  f(5),   f(18), f(19)] },
+      // V15 (video): NO upper bathroom. Two gable bedrooms + a narrow (~1 m) E-W corridor at the stair head.
+      bed3:    { he: 'חדר שינה 3', en: 'Bedroom 3', es: 'Recámara 3', r: [0,      f(5),   3.50,  f(19)] },
+      landing: { he: 'מסדרון עליון', en: 'Upper corridor', es: 'Pasillo superior',  r: [3.50,   f(5),   f(18), f(19)] },
       bed4:    { he: 'חדר שינה 4', en: 'Bedroom 4', es: 'Recámara 4', r: [f(18),  f(5),   f(30), f(19)] },
     },
     basement: {
@@ -51,14 +53,19 @@ const plan = {
       { id: 'w_bed_hall',    a: [f(12), 0],     b: [f(12), f(24)] },   // bedrooms | bath/hall
       { id: 'w_bed1_bed2',   a: [0, f(11)],     b: [f(12), f(11)] },
       { id: 'w_bath_hall',   a: [f(12), f(7)],  b: [f(18), f(7)] },
-      { id: 'w_hall_east',   a: [f(18), 0],     b: [f(18), f(24)] },   // bath+hall | kitchen+living (has hall→living opening)
+      // V15: the east side of the stair (z > 5.60) is OPEN to the living room (balusters + newel, see house.js 'stairUp');
+      // the wall continues only along the closed upper part of the flight and the pocket / kitchen side (z 0 .. 5.60)
+      { id: 'w_hall_east',   a: [f(18), 0],     b: [f(18), 5.60] },    // bath+hall | kitchen+living (kitchen & living doorways)
       { id: 'w_kit_living',  a: [f(18), f(10)], b: [f(30), f(10)] },   // kitchen | living (wide cased opening)
     ],
     upper: [
-      { id: 'u_bed3_landing', a: [f(13), f(5)], b: [f(13), f(19)] },
-      { id: 'u_landing_bed4', a: [f(18), f(5)], b: [f(18), f(19)] },
-      { id: 'u_bath2_w',      a: [1.90, f(5)],  b: [1.90, 3.20] },     // bath2 partition (west side)
-      { id: 'u_bath2_s',      a: [1.90, 3.20],  b: [f(13), 3.20] },    // bath2 partition (south side, has door)
+      { id: 'u_bed3_landing', a: [3.50, f(5)],   b: [3.50, f(19)] },     // bed3 | corridor + closets (door at z 3.40)
+      { id: 'u_landing_bed4', a: [f(18), f(5)],  b: [f(18), f(19)] },    // corridor / stair shaft | bed4 (door at z 3.40)
+      { id: 'u_corr_n',       a: [3.50, 2.90],   b: [f(18), 2.90] },     // corridor north wall (bifold closet front)
+      { id: 'u_pocket_n',     a: [3.50, 3.90],   b: [f(15), 3.90] },     // south side of the corridor: closet pocket west of the stair shaft
+      { id: 'u_stair_w',      a: [f(15), 3.90],  b: [f(15), f(19)] },    // west wall of the upper stair shaft (video: solid wall)
+      { id: 'u_closet3_w',    a: [1.90, f(5)],   b: [1.90, 2.60] },      // eave closet in bed3 (NE corner)
+      { id: 'u_closet3_s',    a: [1.90, 2.60],   b: [3.50, 2.60] },      // its front (bifold)
     ],
   },
 
@@ -67,22 +74,21 @@ const plan = {
   doors: [
     { id: 'front',    wall: 'ext_S', floor: 'main', along: 6.05, w: 0.92, h: 2.05, exterior: true, he: 'דלת כניסה', en: 'Front door', es: 'Puerta principal' },
     { id: 'back',     wall: 'ext_E', floor: 'main', along: 1.35, w: 0.86, h: 2.05, exterior: true, he: 'דלת אחורית', en: 'Back door', es: 'Puerta trasera' },
-    { id: 'bath1',    wall: 'w_bath_hall', floor: 'main', along: 4.20, w: 0.76, h: 2.03, he: 'דלת חדר רחצה', en: 'Bathroom door', es: 'Puerta del baño' },
+    { id: 'bath1',    wall: 'w_bath_hall', floor: 'main', along: 4.115, w: 0.76, h: 2.03, he: 'דלת חדר רחצה', en: 'Bathroom door', es: 'Puerta del baño' },
     { id: 'bed2',     wall: 'w_bed_hall',  floor: 'main', along: 2.75, w: 0.81, h: 2.03, he: 'דלת חדר שינה 2', en: 'Bedroom 2 door', es: 'Puerta de la recámara 2' },
     { id: 'bed1',     wall: 'w_bed_hall',  floor: 'main', along: 4.65, w: 0.81, h: 2.03, he: 'דלת חדר שינה 1', en: 'Bedroom 1 door', es: 'Puerta de la recámara 1' },
     { id: 'basement', wall: 'basement_head', floor: 'main', along: 5.03, w: 0.80, h: 2.00, he: 'דלת למרתף', en: 'Basement door', es: 'Puerta del sótano' }, // in a short wall at z=3.90 spanning x 4.572..5.486 under the stair top
-    // bed3/bed4 'along' updated to the positions house.js actually builds (its DOOR_OVERRIDE keeps 1.98 m doors under the
-    // sloped ceiling): bed3 z 3.34..4.10, bed4 z 3.02..3.78 (was 4.85 / 2.75 — integration pass)
-    { id: 'bed3',     wall: 'u_bed3_landing', floor: 'upper', along: 3.72, w: 0.76, h: 1.98, he: 'דלת חדר שינה 3', en: 'Bedroom 3 door', es: 'Puerta de la recámara 3' },
+    // V15: both upper doors open off the narrow corridor (z 2.90 .. 3.90), centred at z 3.40; the east one is right at the stair head
+    { id: 'bed3',     wall: 'u_bed3_landing', floor: 'upper', along: 3.40, w: 0.76, h: 1.98, he: 'דלת חדר שינה 3', en: 'Bedroom 3 door', es: 'Puerta de la recámara 3' },
     { id: 'bed4',     wall: 'u_landing_bed4', floor: 'upper', along: 3.40, w: 0.76, h: 1.98, he: 'דלת חדר שינה 4', en: 'Bedroom 4 door', es: 'Puerta de la recámara 4' },
-    { id: 'bath2',    wall: 'u_bath2_s',      floor: 'upper', along: 2.45, w: 0.70, h: 1.98, he: 'דלת חדר רחצה 2', en: 'Bathroom 2 door', es: 'Puerta del baño 2', sliding: true },
   ],
   openings: [ // cased openings without doors
     { id: 'kit_living',  wall: 'w_kit_living', floor: 'main', along: 7.05, w: 1.50, h: 2.10 },
-    { id: 'hall_living', wall: 'w_hall_east',  floor: 'main', along: 3.50, w: 0.90, h: 2.10 },
-    { id: 'hall_kitchen',wall: 'w_hall_east',  floor: 'main', along: 2.55, w: 0.00, h: 0 }, // (none — kept for clarity: solid)
+    { id: 'hall_living', wall: 'w_hall_east',  floor: 'main', along: 3.44, w: 0.80, h: 2.10 }, // pocket → living (z 3.04..3.84, clear of the basement-door wall)
+    { id: 'hall_kitchen',wall: 'w_hall_east',  floor: 'main', along: 2.58, w: 0.74, h: 2.05 }, // V15 (video V1 t=33-36): doorway kitchen ↔ hall pocket (z 2.21..2.95)
   ],
   windows: [ // sill/head heights are ABOVE that floor's finished floor
+    { id: 'stair_s', wall: 'ext_S', floor: 'main', along: 4.90, w: 0.50, sill: 1.80, head: 2.36, type: 'doubleHung', shutters: true }, // V15: small square window above the winders (video V2 t=67-68; the small shuttered window left of the door)
     { id: 'liv_pic',  wall: 'ext_S', floor: 'main', along: 7.70, w: 2.10, sill: 0.55, head: 2.10, type: 'picture', shutters: false },
     { id: 'bed1_f',   wall: 'ext_S', floor: 'main', along: 1.83, w: 1.10, sill: 0.80, head: 2.10, type: 'doubleHung', shutters: true },
     { id: 'bed1_w',   wall: 'ext_W', floor: 'main', along: 5.40, w: 0.90, sill: 0.90, head: 2.10, type: 'doubleHung' },
@@ -93,8 +99,6 @@ const plan = {
     { id: 'liv_e',    wall: 'ext_E', floor: 'main', along: 5.20, w: 1.20, sill: 0.80, head: 2.10, type: 'doubleHung' },
     { id: 'bed3_w',   wall: 'ext_W', floor: 'upper', along: 3.66, w: 0.95, sill: 0.80, head: 2.00, type: 'doubleHung' },
     { id: 'bed4_e',   wall: 'ext_E', floor: 'upper', along: 3.66, w: 0.95, sill: 0.80, head: 2.00, type: 'doubleHung' },
-    { id: 'attic_w',  wall: 'ext_W', floor: 'upper', along: 3.66, w: 0.45, sill: 2.55, head: 2.95, type: 'vent' },
-    { id: 'attic_e',  wall: 'ext_E', floor: 'upper', along: 3.66, w: 0.45, sill: 2.55, head: 2.95, type: 'vent' },
     { id: 'bsmt_1',   wall: 'ext_S', floor: 'basement', along: 2.00, w: 0.80, sill: 1.65, head: 2.05, type: 'hopper' },
     { id: 'bsmt_2',   wall: 'ext_W', floor: 'basement', along: 3.60, w: 0.80, sill: 1.65, head: 2.05, type: 'hopper' },
     { id: 'bsmt_3',   wall: 'ext_N', floor: 'basement', along: 7.50, w: 0.80, sill: 1.65, head: 2.05, type: 'hopper' },
@@ -103,11 +107,21 @@ const plan = {
 
   // ---------- stairs ----------
   stairs: {
-    // main → upper: rises from the FRONT (z=7.20) toward the BACK (z=3.90). Entered from the hall's west strip at the bottom.
-    up:   { x0: f(15), x1: f(18), zBottom: 7.20, zTop: 3.90, yBottom: 0.60, yTop: 3.29, risers: 14 },
-    // main → basement: directly beneath, entered through basement door at z=3.90 (top), descends toward the front.
+    // V15 (video, NOT the PDF): L-shaped winder stair in the SW part of the entry space, directly west of the front door.
+    // Climbing: 2 rectangular treads running WEST along the front wall (foot at x = 5.486, ~0.1 m from the door's west jamb),
+    // 3 winders turning RIGHT in the SW corner (under the small window), then a straight flight of 9 risers running NORTH
+    // between walls (west = solid hall wall; east = balusters for the first treads, then wall). 2 + 3 + 9 = 14 risers.
+    // x0 / x1 / zBottom / zTop / yBottom / yTop / risers keep their V14 meaning (outer shaft rectangle) for the nav + 360 code.
+    up:   { x0: f(15), x1: f(18), zBottom: 7.20, zTop: 3.90, yBottom: 0.60, yTop: 3.29, risers: 14,
+            shape: 'L-winder', lowerRisers: 2, winderRisers: 3, straightRisers: 9,
+            zTurn: 6.27,        // north edge of the winder zone = first straight riser face
+            xWinder: 4.986,     // east edge of the winder zone (= west end of the 2 rectangular treads, 0.25 m each)
+            eastOpenFrom: 5.80, // east side of the straight flight: balustrade for z > this, closed wall for z < this
+            window: { wall: 'ext_S', along: 4.90, w: 0.50 } },
+    // main → basement: directly beneath, entered through the basement door (hall pocket, wall z = 3.90) and descending toward the front.
+    // V15: enclosed by a wall on the west side (hand rail on brackets) and a wood lattice guard on the east side (video V2 t=29-33).
     down: { x0: f(15), x1: f(18), zTop: 3.90, zBottom: 7.05, yTop: 0.60, yBottom: -1.70, risers: 12 },
-    upperHole: { x0: f(15), x1: f(18), z0: 3.90, z1: f(19) }, // opening in upper floor (guardrail on landing side)
+    upperHole: { x0: f(15), x1: f(18), z0: 3.90, z1: f(19) }, // opening in upper floor (the whole stair shaft, enclosed by walls)
   },
 
   porch: { x0: 5.05, x1: 7.05, z0: 7.315, z1: 8.90, slabTop: 0.45, steps: 2, columns: 2, roof: 'gable' },
@@ -132,9 +146,8 @@ const plan = {
     { id: 'bath1',    he: 'חדר רחצה 1', en: 'Bathroom 1', es: 'Baño 1',  p: [4.3, 2.2, 1.6],  yaw: Math.PI }, // toward tub + window (N)
     { id: 'bed1',     he: 'חדר שינה 1', en: 'Bedroom 1', es: 'Recámara 1',  p: [2.95, 2.2, 4.95], yaw: -0.85 }, // from the door side toward bed + windows (SW)
     { id: 'bed2',     he: 'חדר שינה 2', en: 'Bedroom 2', es: 'Recámara 2',  p: [3.05, 2.2, 2.0],  yaw: -2.0 },  // toward bed + windows (NW)
-    { id: 'landing',  he: 'מבואה', en: 'Landing', es: 'Descanso',       p: [4.6, 4.89, 2.6], yaw: 0 },
+    { id: 'landing',  he: 'מסדרון עליון', en: 'Upper corridor', es: 'Pasillo superior',       p: [4.40, 4.89, 3.40], yaw: -Math.PI / 2 }, // V15: narrow corridor at the stair head, looking west toward bedroom 3
     { id: 'bed3',     he: 'חדר שינה 3', en: 'Bedroom 3', es: 'Recámara 3',  p: [2.75, 4.89, 4.4], yaw: -1.95 }, // toward bed + west gable window
-    { id: 'bath2',    he: 'חדר רחצה 2', en: 'Bathroom 2', es: 'Baño 2',  p: [2.75, 4.89, 2.8], yaw: 3.0 },  // toward shower + toilet (N)
     { id: 'bed4',     he: 'חדר שינה 4', en: 'Bedroom 4', es: 'Recámara 4',  p: [6.6, 4.89, 3.0], yaw: 1.2 },   // toward bed + east gable window
     { id: 'basement', he: 'מרתף', en: 'Basement', es: 'Sótano',        p: [5.6, -0.10, 2.2], yaw: 0.75 }, // toward the pool table (SE)
     { id: 'backyard', he: 'חצר אחורית', en: 'Backyard', es: 'Patio trasero', p: [5.0, 1.6, -9.0], yaw: 0 },

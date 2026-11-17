@@ -736,7 +736,7 @@ export function buildKitchen(E, G) {
   upperCab(E, G, FN, 5.876, 0.624, { inside: pantry });
   upperCab(E, G, FW, zx(0.78), 0.325, { inside: (f, x0, w, ys, d) => { bottle(f, 'glassC', x0 + w / 2, ys[0], d / 2, 0.3, 0.035, 0x4b2a1a); jar(f, x0 + w / 2, ys[1], d / 2, 0.14, 0.04, 0xd9b26a); } });
   upperCab(E, G, FW, zx(2.07), 0.49, { right: true, inside: shelfDishes });
-  upperCab(E, G, FW, zx(2.98), 0.9, { y0: 1.86, h: 0.426, d: 0.6, shelves: [], n: 2, inside: (f, x0, w, ys) => { f.box('plastic', [0.4, 0.06, 0.45], [x0 + 0.25, ys[0] + 0.03, 0.3], 0x777777, { r: 0.01 }); f.box('plastic', [0.36, 0.08, 0.3], [x0 + 0.66, ys[0] + 0.04, 0.3], 0xc9b28a, { r: 0.01 }); } });
+  if (false) upperCab(E, G, FW, zx(2.98), 0.9, { y0: 1.86, h: 0.426, d: 0.6, shelves: [], n: 2, inside: (f, x0, w, ys) => { f.box('plastic', [0.4, 0.06, 0.45], [x0 + 0.25, ys[0] + 0.03, 0.3], 0x777777, { r: 0.01 }); f.box('plastic', [0.36, 0.08, 0.3], [x0 + 0.66, ys[0] + 0.04, 0.3], 0xc9b28a, { r: 0.01 }); } });
   // ---- open floating walnut shelves (north wall, east end) with styled ceramics
   const ledMat = E.glow ? E.glow('kitchen', 1.1, { emissive: 0xfff0d8 }) : E.M.led;
   luxOnly(() => { // V11: open walnut shelves + styling are luxury-only
@@ -758,12 +758,12 @@ export function buildKitchen(E, G) {
   const crownN = (x0, x1) => { const c0 = Math.max(WW, x0 - 0.02), c1 = Math.min(WE, x1 + 0.02), c2 = Math.max(WW, x0 - 0.03), c3 = Math.min(WE, x1 + 0.03); FN.box('duo', [c1 - c0, 0.05, 0.05], [(c0 + c1) / 2, UY0 + UH + 0.025, UD + FT - 0.005], GREEN, { r: 0.008 }); FN.box('duo', [c3 - c2, 0.02, 0.07], [(c2 + c3) / 2, UY0 + UH + 0.06, UD + FT + 0.005], GREEN, { r: 0.006 }); FN.box('duo', [x1 - x0, 0.02, 0.015], [(x0 + x1) / 2, UY0 - 0.01, UD + FT - 0.008], GREEN, { r: 0.002 }); FN.box(ledMat, [x1 - x0 - 0.04, 0.006, 0.012], [(x0 + x1) / 2, UY0 - 0.004, 0.08], 0xffffff, { r: 0 }); };
   crownN(WW, 6.5);
   const crownW = (z0, z1, yb = UY0, yt = UY0 + UH, d = UD) => { const a0 = z0 - 0.02, a1 = Math.min(WS, z1 + 0.02), b0 = z0 - 0.03, b1 = Math.min(WS, z1 + 0.03); FW.box('duo', [a1 - a0, 0.05, 0.05], [-(a0 + a1) / 2, yt + 0.025, d + FT - 0.005], GREEN, { r: 0.008 }); FW.box('duo', [b1 - b0, 0.02, 0.07], [-(b0 + b1) / 2, yt + 0.06, d + FT + 0.005], GREEN, { r: 0.006 }); };
-  crownW(0.455, 0.78); crownW(1.58, 2.07); crownW(2.08, 2.98, 1.86, 2.286, 0.6);
+  crownW(0.455, 0.78); crownW(1.58, 2.07);
   FW.box(ledMat, [0.44, 0.006, 0.012], [zx(1.825), UY0 - 0.004, 0.08], 0xffffff, { r: 0 });
   // range hood
   buildHood(E, G, root.sub(WW, F0, (0.8 + 1.562) / 2, PI / 2), F0);
   // fridge (panel-ready)
-  buildFridge(E, G, root.sub(WW, F0, 2.53, PI / 2));
+  buildFridge(E, G, root.sub(WE, F0, 2.45, -PI / 2)); // V15: moved to the east wall — the west wall (z 2.2..2.95) now has the doorway to the hall (video V1 t=33)
   // microwave on counter (north run, east end, under the open shelves)
   buildMicrowave(E, G, root.sub(8.67, CT, WN + 0.04, 0));
   // counter styling: walnut knife block, ceramic crock + wooden spoons, lemons, leaning boards
