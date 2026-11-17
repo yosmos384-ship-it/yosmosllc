@@ -1,7 +1,8 @@
 // 3351 Eakin Rd — plan data (meters). x = east, z = south (street side), y = up.
 // Derived from the owner's layout PDF (30' x 24' Cape Cod, 1.5 story + full basement), CORRECTED IN V15 from the two
-// walkthrough videos (video wins over the PDF): L-shaped winder stair beside the front door, no upper bathroom,
-// narrow upper corridor + 2 gable bedrooms, kitchen<->hall doorway, small stair window. See CHANGELOG-v15.md.
+// walkthrough videos (video wins over the PDF): L-shaped winder stair beside the front door, narrow upper corridor + 2 gable
+// bedrooms, kitchen<->hall doorway, small stair window. See CHANGELOG-v15.md. V16: a full upper bathroom (bath2: toilet, walk-in
+// shower, vanity) is carved out of the closet strip north of the corridor + the NE corner strip of bedroom 3, so the SOW's 2 full baths exist.
 const FT = 0.3048;
 const f = (v) => +(v * FT).toFixed(4);
 
@@ -36,10 +37,12 @@ const plan = {
       living:  { he: 'סלון', en: 'Living room', es: 'Sala',       r: [f(18),  f(10),  f(30), f(24)] },
     },
     upper: {
-      // V15 (video): NO upper bathroom. Two gable bedrooms + a narrow (~1 m) E-W corridor at the stair head.
+      // V15 (video): two gable bedrooms + a narrow (~1 m) E-W corridor at the stair head. V16: + bath2 (north of the corridor, over bath 1).
       bed3:    { he: 'חדר שינה 3', en: 'Bedroom 3', es: 'Recámara 3', r: [0,      f(5),   3.50,  f(19)] },
       landing: { he: 'מסדרון עליון', en: 'Upper corridor', es: 'Pasillo superior',  r: [3.50,   f(5),   f(18), f(19)] },
       bed4:    { he: 'חדר שינה 4', en: 'Bedroom 4', es: 'Recámara 4', r: [f(18),  f(5),   f(30), f(19)] },
+      // V16: centre-line rect x 2.40 .. 5.486, z 1.524 .. 2.90 (clear inside 2.97 x 1.26 m); door from the corridor at x 4.05
+      bath2:   { he: 'חדר רחצה 2', en: 'Bathroom 2', es: 'Baño 2', r: [2.40, f(5), f(18), 2.90] },
     },
     basement: {
       basement:{ he: 'מרתף', en: 'Basement', es: 'Sótano',       r: [0, 0, f(30), f(24)] },
@@ -59,13 +62,13 @@ const plan = {
       { id: 'w_kit_living',  a: [f(18), f(10)], b: [f(30), f(10)] },   // kitchen | living (wide cased opening)
     ],
     upper: [
-      { id: 'u_bed3_landing', a: [3.50, f(5)],   b: [3.50, f(19)] },     // bed3 | corridor + closets (door at z 3.40)
+      { id: 'u_bed3_landing', a: [3.50, 2.90],   b: [3.50, f(19)] },     // bed3 | corridor + closet pocket (door at z 3.40); V16: north of z 2.90 it is inside bath2
       { id: 'u_landing_bed4', a: [f(18), f(5)],  b: [f(18), f(19)] },    // corridor / stair shaft | bed4 (door at z 3.40)
-      { id: 'u_corr_n',       a: [3.50, 2.90],   b: [f(18), 2.90] },     // corridor north wall (bifold closet front)
+      { id: 'u_corr_n',       a: [2.40, 2.90],   b: [f(18), 2.90] },     // corridor north wall = bath2 south wall (door at x 4.05); V16: also closes bath2 above bed3's NE strip
       { id: 'u_pocket_n',     a: [3.50, 3.90],   b: [f(15), 3.90] },     // south side of the corridor: closet pocket west of the stair shaft
       { id: 'u_stair_w',      a: [f(15), 3.90],  b: [f(15), f(19)] },    // west wall of the upper stair shaft (video: solid wall)
-      { id: 'u_closet3_w',    a: [1.90, f(5)],   b: [1.90, 2.60] },      // eave closet in bed3 (NE corner)
-      { id: 'u_closet3_s',    a: [1.90, 2.60],   b: [3.50, 2.60] },      // its front (bifold)
+      { id: 'u_bath2_w',      a: [2.40, f(5)],   b: [2.40, 2.90] },      // V16: bath2 west wall (bed3 | bath2)
+      { id: 'u_closet3_s',    a: [0, 2.60],      b: [2.40, 2.60] },      // V16: the eave closet moved to bed3's NW corner (x 0 .. 2.40, front = bifold on this wall)
     ],
   },
 
@@ -81,6 +84,8 @@ const plan = {
     // V15: both upper doors open off the narrow corridor (z 2.90 .. 3.90), centred at z 3.40; the east one is right at the stair head
     { id: 'bed3',     wall: 'u_bed3_landing', floor: 'upper', along: 3.40, w: 0.76, h: 1.98, he: 'דלת חדר שינה 3', en: 'Bedroom 3 door', es: 'Puerta de la recámara 3' },
     { id: 'bed4',     wall: 'u_landing_bed4', floor: 'upper', along: 3.40, w: 0.76, h: 1.98, he: 'דלת חדר שינה 4', en: 'Bedroom 4 door', es: 'Puerta de la recámara 4' },
+    // V16: bathroom door off the corridor = sliding barn door on the corridor side (slides east over the wall); h 1.92 keeps the head casing under the sloped ceiling (z 2.9: 2.13 m)
+    { id: 'bath2',    wall: 'u_corr_n', floor: 'upper', along: 4.05, w: 0.76, h: 1.92, sliding: true, he: 'דלת חדר רחצה 2', en: 'Bathroom 2 door', es: 'Puerta del baño 2' },
   ],
   openings: [ // cased openings without doors
     { id: 'kit_living',  wall: 'w_kit_living', floor: 'main', along: 7.05, w: 1.50, h: 2.10 },
@@ -147,6 +152,7 @@ const plan = {
     { id: 'bed1',     he: 'חדר שינה 1', en: 'Bedroom 1', es: 'Recámara 1',  p: [2.95, 2.2, 4.95], yaw: -0.85 }, // from the door side toward bed + windows (SW)
     { id: 'bed2',     he: 'חדר שינה 2', en: 'Bedroom 2', es: 'Recámara 2',  p: [3.05, 2.2, 2.0],  yaw: -2.0 },  // toward bed + windows (NW)
     { id: 'landing',  he: 'מסדרון עליון', en: 'Upper corridor', es: 'Pasillo superior',       p: [4.40, 4.89, 3.40], yaw: -Math.PI / 2 }, // V15: narrow corridor at the stair head, looking west toward bedroom 3
+    { id: 'bath2',    he: 'חדר רחצה 2', en: 'Bathroom 2', es: 'Baño 2',  p: [4.15, 4.89, 2.45], yaw: Math.PI + 0.85 }, // V16: just inside the door, toward toilet (NW) + vanity (W)
     { id: 'bed3',     he: 'חדר שינה 3', en: 'Bedroom 3', es: 'Recámara 3',  p: [2.75, 4.89, 4.4], yaw: -1.95 }, // toward bed + west gable window
     { id: 'bed4',     he: 'חדר שינה 4', en: 'Bedroom 4', es: 'Recámara 4',  p: [6.6, 4.89, 3.0], yaw: 1.2 },   // toward bed + east gable window
     { id: 'basement', he: 'מרתף', en: 'Basement', es: 'Sótano',        p: [5.6, -0.10, 2.2], yaw: 0.75 }, // toward the pool table (SE)

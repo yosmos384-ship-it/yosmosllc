@@ -104,7 +104,7 @@ export function buildSow(ctx) {
   {
     const spots = [
       ['bed1', 'main', 1.85, 4.55], ['bed2', 'main', 1.85, 2.6], ['hall', 'main', 4.12, 3.85],
-      ['bed3', 'upper', 1.95, plan.ridgeZ], ['bed4', 'upper', 6.35, plan.ridgeZ], ['landing', 'upper', 4.75, 2.95],
+      ['bed3', 'upper', 1.95, plan.ridgeZ], ['bed4', 'upper', 6.35, plan.ridgeZ], ['landing', 'upper', 4.75, 3.45], ['bath2', 'upper', 4.40, 2.50],
       ['basement', 'basement', 4.6, 3.6],
     ];
     const g = grp(root, 'smoke', 'main', null); g.userData.ceiling = true; out.groups.push(g);

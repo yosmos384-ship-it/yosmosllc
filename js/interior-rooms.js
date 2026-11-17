@@ -222,22 +222,23 @@ export function buildBedroomsMain(E, G0) {
 // ------------------------------------------------------------------ bedrooms (upper floor, sloped ceilings)
 export function buildBedroomsUpper(E, G0) {
   const P = E.plan, F2 = P.upperFloor;
-  // ---------- BED 3 (west) — V15 (video): NO bath2. Room x 0.0 .. 3.50 (east wall = the corridor partition, door at z 3.02..3.78
-  // swinging west, hinged south) + a deep eave closet (bifold front on the wall z = 2.60, built by house.js) in the NE corner.
+  // ---------- BED 3 (west) — Room x 0.0 .. 3.50 (east wall = the corridor partition, door at z 3.02..3.78 swinging west, hinged south).
+  // V16: bath2 now occupies the strip north of z 2.90 for x >= 2.40; the deep eave closet (bifold front on the wall z = 2.60,
+  // built by house.js) moved to the NW corner (x 0.125 .. 2.34); the dresser moved to the east wall south of the door.
   // Queen head on the west gable wall under the window (sill 0.80 > bed top 0.66), foot toward the south knee wall.
   {
     const G = roomGroup(G0, 'bed3'), B = new Batch(), root = B.root;
     // 1.60 x 2.00 queen centred z 4.91: collider x 0.17..2.33, z 4.04..5.78; door leaf (z ~3.78, x 2.74..3.5) stays 0.26 m clear
     bed(E, root.sub(0.125, F2, 4.91, PI / 2), { headH: 0.78, headC: 0xc9b9a4, headKey: 'boucle', duvetC: LX.ivory, throwC: 0x7a2e2a, accentC: 0x7a8b6a, euro: false });
-    dresser(E, G, root.sub(0.125, F2, 2.5, PI / 2), { w: 0.9, h: 0.78, d: 0.45, c: LX.cream, topC: OAK, cols: 2, rows: 2 });
-    const d3 = root.sub(0.125, F2 + 0.78, 2.5, PI / 2);
+    dresser(E, G, root.sub(3.44, F2, 4.80, -PI / 2), { w: 0.9, h: 0.78, d: 0.45, c: LX.cream, topC: OAK, cols: 2, rows: 2 });
+    const d3 = root.sub(3.44, F2 + 0.78, 4.80, -PI / 2);
     vase(d3, 0.25, 0, 0.22, 'globe', 0xb48a5a, 0.8, 'clay'); bookStack(d3, 0.02, 0, 0.24, 2, rng(43), { w: 0.2, d: 0.16 });
     tableLampLux(E, G, d3.sub(-0.31, 0, 0.22), { room: 'bed3', floor: 'upper', point: false, h: 0.4, sr: 0.13, kind: 'column' });
-    artLux(root.sub(0.125, F2, 2.5, PI / 2), 2, 0, 1.2, 0, 0.55, 0.36, { key: 'wood', fc: OAK, fw: 0.02 });
+    artLux(root.sub(3.44, F2, 4.80, -PI / 2), 2, 0, 1.2, 0, 0.55, 0.36, { key: 'wood', fc: OAK, fw: 0.02 });
     rugLux(root, 2.3, 1.9, [1.3, F2, 4.7], 0xd6cdbb);
-    plant(root, 'fiddle', [3.25, F2, 5.4], rng(51), 0.6);
+    plant(root, 'fiddle', [3.2, F2, 5.58], rng(51), 0.55);
     curtains(E, G, root.sub(0.125, F2, 3.78, PI / 2), root.sub(0.125, F2, 3.78, PI / 2), { w: 0.9, top: 2.08, ext: 0.0, z: 0.11, sides: ['R'], endPad: 0.02, color: LX.linen, floor: 'upper' });
-    E.switchAt(G, root.sub(3.44, F2, 4.33, -PI / 2), 'bed3', [0, 1.2, 0]);
+    E.switchAt(G, root.sub(3.44, F2, 3.96, -PI / 2), 'bed3', [0, 1.2, 0]);
     B.build(G, E.M, { name: 'bed3' });
   }
   // ---------- BED 4 (east, queen + study)

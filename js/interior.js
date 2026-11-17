@@ -2,7 +2,7 @@
 // Exports build(ctx). Split into interior-*.js sub-modules; each section is isolated in try/catch.
 import * as L from './interior-lib.js';
 import { buildKitchen } from './interior-kitchen.js';
-import { buildBath1 } from './interior-bath.js'; // V15: no upper bathroom (video) → buildBath2 is no longer used
+import { buildBath1, buildBath2 } from './interior-bath.js'; // V16: the upper bathroom is back (bath2: toilet, walk-in shower, vanity)
 import { buildBedroomsMain, buildBedroomsUpper, buildLiving } from './interior-rooms.js';
 import { buildRadio } from './interior-radio.js';
 import { buildBasement } from './interior-basement.js';
@@ -131,11 +131,12 @@ export async function build(ctx) {
   section('bath1', 'main', (g) => buildBath1(E, g, root), 'bath1');
   section('living', 'main', (g) => buildLiving(E, g, root, buildRadio), 'living');
   section('bedrooms-main', 'main', (g) => buildBedroomsMain(E, g));
+  section('bath2', 'upper', (g) => buildBath2(E, g, root), 'bath2');
   section('bedrooms-upper', 'upper', (g) => buildBedroomsUpper(E, g));
   section('basement', 'basement', (g) => buildBasement(E, g, root), 'basement');
   // hall + landing switches (house owns those rooms' fixtures)
   section('switches-main', 'main', (g) => { const b = new L.Batch(); E.switchAt(g, b.root.sub(3.718, plan.mainFloor, 6.0, Math.PI / 2), 'hall', [0, 1.2, 0]); b.build(g, M, { shadow: false }); }, 'hall');
-  section('switches-upper', 'upper', (g) => { const b = new L.Batch(); E.switchAt(g, b.root.sub(3.74, plan.upperFloor, 2.96, 0), 'landing', [0, 1.2, 0]); /* V15: corridor north wall, beside the closet front */ b.build(g, M, { shadow: false }); }, 'landing');
+  section('switches-upper', 'upper', (g) => { const b = new L.Batch(); E.switchAt(g, b.root.sub(5.32, plan.upperFloor, 2.96, 0), 'landing', [0, 1.2, 0]); /* V16: corridor north wall, east end (the bath2 barn door slides over the middle) */ b.build(g, M, { shadow: false }); }, 'landing');
 
   // linen drapes: all panels as a few InstancedMeshes (one per floor & pleat class)
   try {

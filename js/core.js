@@ -804,7 +804,8 @@ export async function boot() {
       el.querySelector('b').textContent = rm.he;
       el.querySelector('span').textContent = `${wft}′×${dft}′ · ${((x1 - x0) * (z1 - z0)).toFixed(1)} מ״ר`;
       let cz = (z0 + z1) / 2;
-      if (k === 'bed3') cz = (2.6 + z1) / 2; // V15: label below the eave closet
+            if (k === 'landing') cz = 3.4; // V16: the corridor proper (bath2 sits north of it)
+      if (k === 'bed3') cz = (2.9 + z1) / 2; // V16: label south of the eave closet / bath2
       $('labels').appendChild(el);
       planLabels.push({ el, p: new THREE.Vector3((x0 + x1) / 2, fy + 0.1, cz), key: k });
     }
@@ -1507,7 +1508,7 @@ export async function boot() {
   }
 
   /* ================================================================ V10 room picker */
-  const PICK_HOME = [['main', ['living', 'kitchen', 'hall', 'bath1', 'bed1', 'bed2']], ['upper', ['landing', 'bed3', 'bed4']], ['basement', ['basement']], ['outside', ['frontyard', 'backyard', 'street', 'limo']]];
+  const PICK_HOME = [['main', ['living', 'kitchen', 'hall', 'bath1', 'bed1', 'bed2']], ['upper', ['landing', 'bath2', 'bed3', 'bed4']], ['basement', ['basement']], ['outside', ['frontyard', 'backyard', 'street', 'limo']]];
   const OUT_KEY = { 'חצר קדמית': 'frontyard', 'חצר אחורית': 'backyard', 'רחוב Eakin Rd': 'street', porch: 'frontyard' };
   const LIMO_HE = '🚘 לימוזינה', LIMO_BOARD_HE = '🚘 עלה ללימוזינה';
   const pickHe = (k) => { const n = panoNodes.find((q) => q.id === k); return (n && n.he) || heOfKey[k] || k; };

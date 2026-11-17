@@ -49,7 +49,7 @@ export const DICT = {
   'גרסה 12.1': ['Version 12.1', 'Versión 12.1'],
   'גרסה 13': ['Version 13', 'Versión 13'],
   'גרסה 14': ['Version 14', 'Versión 14'],
-  'גרסה 15': ['Version 15', 'Versión 15'],
+  'גרסה 16': ['Version 16', 'Versión 16'],
   // ---- V13.1: helicopter tour button (js/core-heliwalk.js)
   '🚁 סיור במסוק': ['🚁 Helicopter tour', '🚁 Tour en helicóptero'],
   'סיור במסוק': ['Helicopter tour', 'Tour en helicóptero'],
@@ -91,7 +91,7 @@ export const DICT = {
   'הריסה ופינוי פסולת (פירוק פנים)': ['Demo & trash out (interior demo)', 'Demolición y retiro de escombros (interior)'],
   'מכשירי מטבח חדשים: מדיח, תנור, קולט, מקרר': ['New kitchen appliances: dishwasher, range, hood, fridge', 'Electrodomésticos nuevos: lavavajillas, estufa, campana, refrigerador'],
   'ארונות מטבח: מטבח חדש + משטח + חיפוי': ['Kitchen cabinetry: full new kitchen + countertop + backsplash', 'Gabinetes de cocina: cocina nueva + encimera + salpicadero'],
-  'שיפוץ מלא של חדרי הרחצה כולל אריחים': ['Full remodel of the bathrooms, tiles included', 'Remodelación completa de los baños, azulejos incluidos'],
+  'שיפוץ מלא של 2 חדרי רחצה כולל אריחים': ['Full remodel of 2 bathrooms, tiles included', 'Remodelación completa de 2 baños, azulejos incluidos'],
   'ריצוף LVP חדש בכל הבית': ['New LVP flooring in the entire house', 'Piso LVP nuevo en toda la casa'],
   'דלתות פנים ומשקופים': ['Interior doors and trim', 'Puertas interiores y molduras'],
   'צביעת פנים מלאה: קירות ותקרות': ['Full interior paint: walls and ceilings', 'Pintura interior completa: paredes y techos'],

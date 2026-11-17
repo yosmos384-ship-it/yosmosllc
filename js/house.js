@@ -723,13 +723,22 @@ export async function build(ctx) {
     for (const [x0, z0, x1, z1] of cPieces) splitX([x0, cy0, z0, x1, cy1, z1], (a) => splitZ(a, (b) => box('ceilingPlaster', 'main', ...b, F_CEIL)));
     // upper structural slab (floor 'upper')
     for (const [x0, z0, x1, z1] of cPieces) box('joistPaintedWhite', 'upper', x0, cy1, z0, x1, yU - 0.012, z1, Object.assign({ room: '' }, F_SHELL));
-    // upper finished floors (V15: no bath2; bed3 | corridor + closet pockets | stair-head strip | bed4)
+    // upper finished floors (V16: bath2 tile floor x 2.40 .. east wall, z k0 .. 2.90; bed3 | corridor + closet pocket | stair-head strip | bed4)
     const U = P.rooms.upper;
     const lx0 = U.landing ? U.landing.r[0] : 3.50;
     const uy0 = yU - 0.012, uy1 = yU;
-    piece('oakWidePlank', 'upper', xi0, k0, lx0, k1, uy0, uy1, 'bed3');                    // bed3 (incl. the eave closet)
-    piece('oakWidePlank', 'upper', lx0, k0, holeU.x0, k1, uy0, uy1, 'landing');           // corridor west part + closet pocket
-    piece('oakWidePlank', 'upper', holeU.x0, k0, holeU.x1 + IT, holeU.z0, uy0, uy1, 'landing'); // corridor north of the stair head
+    const BA = U.bath2 ? U.bath2.r : null;                                                   // [2.40, k0, 5.486, 2.90]
+    if (BA) {
+      piece('oakWidePlank', 'upper', xi0, k0, BA[0], k1, uy0, uy1, 'bed3');                  // bed3 west of the bath (incl. the eave closet)
+      piece('oakWidePlank', 'upper', BA[0], BA[3], lx0, k1, uy0, uy1, 'bed3');               // bed3 south of the bath
+      piece('oakWidePlank', 'upper', lx0, BA[3], holeU.x0, k1, uy0, uy1, 'landing');         // corridor west part + closet pocket
+      piece('oakWidePlank', 'upper', holeU.x0, BA[3], holeU.x1 + IT, holeU.z0, uy0, uy1, 'landing'); // corridor north of the stair head
+      piece('marbleTileLarge', 'upper', BA[0], k0, holeU.x1 + IT, BA[3], uy0, uy1 + 0.0015, 'bath2'); // bath2 floor tile, 1.5 mm proud of the oak
+    } else {
+      piece('oakWidePlank', 'upper', xi0, k0, lx0, k1, uy0, uy1, 'bed3');
+      piece('oakWidePlank', 'upper', lx0, k0, holeU.x0, k1, uy0, uy1, 'landing');
+      piece('oakWidePlank', 'upper', holeU.x0, k0, holeU.x1 + IT, holeU.z0, uy0, uy1, 'landing');
+    }
     piece('oakWidePlank', 'upper', holeU.x1 + IT, k0, xi1, k1, uy0, uy1, 'bed4');         // bed4
     // eave zones behind knee walls (plywood, not walkable)
     box('plywood', 'upper', xi0, uy0, zi0, xi1, uy1, k0, { noCast: true });
@@ -966,7 +975,7 @@ export async function build(ctx) {
         const fcC = side < 0 ? t0 : t1;
         for (const [s, e] of subRanges(ra0, ra1, ops.map((o) => [o.a0 - PLINTH_W, o.a1 + PLINTH_W]))) {
           // split the run at room boundaries along the wall, skipping bath stretches
-          const cuts = (w.axis === 'x' ? MAIN_XCUTS : MAIN_ZCUTS).concat(w.floor === 'upper' ? [1.90, 2.60, 2.90, 3.50, 3.90, P.f(18)] : []).filter((v) => v > s + 1e-3 && v < e - 1e-3).sort((a, b) => a - b);
+          const cuts = (w.axis === 'x' ? MAIN_XCUTS : MAIN_ZCUTS).concat(w.floor === 'upper' ? [2.40, 2.60, 2.90, 3.50, 3.90, P.f(18)] : []).filter((v) => v > s + 1e-3 && v < e - 1e-3).sort((a, b) => a - b);
           let a = s;
           for (const cpos of cuts.concat([e])) {
             const mid = (a + cpos) / 2, off = fcC + side * 0.05;
@@ -1039,7 +1048,7 @@ export async function build(ctx) {
     const kh = yU + kneeH;
     const segsS = [[xi0, holeU.x0], [holeU.x1, xi1]];
     // north knee wall
-    const UCUTS = [1.90, 3.50, P.f(18)];
+    const UCUTS = [2.40, 3.50, P.f(18)];
     splitX([xi0, yU, k0 - IT / 2, xi1, kh, k0 + IT / 2], (b) => box('plasterWall', 'upper', ...b, {}), UCUTS);
     col(xi0, yU, k0 - IT / 2, xi1, kh + 0.3, k0 + IT / 2);
     splitX([xi0, 0, 0, xi1, 0, 0], (q) => baseRun('upper', 'x', k0 + IT / 2, 1, q[0], q[3], yU), UCUTS);
@@ -1054,7 +1063,7 @@ export async function build(ctx) {
     const bot = [[k0, kh], [flatZ0, yU + P.upperFlatCeil], [flatZ1, yU + P.upperFlatCeil], [k1, kh]];
     const prof = bot.concat(bot.slice().reverse().map(([z, y]) => [z, y + cT]));
     // split along x at the partitions so every ceiling piece carries its room tag
-    { let xa = xi0; for (const xc of [1.90, 3.50, P.f(18), xi1]) { add(extrudeZX(prof, [], xa, xc - xa), 'ceilingPlaster', 'upper', F_CEIL); xa = xc; } }
+    { let xa = xi0; for (const xc of [2.40, 3.50, P.f(18), xi1]) { add(extrudeZX(prof, [], xa, xc - xa), 'ceilingPlaster', 'upper', F_CEIL); xa = xc; } }
     // stair-shaft: sloped ceiling over the stair below the south eave + side walls
     const sb = [[k1 - 0.001, kh], [zi1, roofUnder(zi1)]];
     const sprof = sb.concat(sb.slice().reverse().map(([z, y]) => [z, y + cT]));
@@ -1091,9 +1100,9 @@ export async function build(ctx) {
       bbox('blackSteel', 'upper', x0, y0 + h - 0.012, side > 0 ? zf : zf - 0.012, x1, y0 + h, side > 0 ? zf + 0.012 : zf, F, 0.001, 'x');
       for (const xk of [x0 + w / 2 - 0.05, x0 + w / 2 + 0.05]) add(cylGeo([xk, y0 + h * 0.5, zf + side * 0.03], [xk, y0 + h * 0.5, zf + side * 0.045], 0.011, 10), 'brushedBrass', 'upper', F);
     };
-    front('landing', 2.90, 1, 4.10, 5.30, 1.96);   // corridor closet (north side of the corridor)
+    // V16: the north-side corridor closet became the bath2 door
     front('landing', 3.90, -1, 3.66, 4.46, 1.98);  // closet pocket west of the stair shaft (south side of the corridor)
-    front('bed3', 2.60, 1, 2.05, 3.35, 1.62);      // deep eave closet in the NE corner of bedroom 3
+    front('bed3', 2.60, 1, 0.50, 2.20, 1.62);      // V16: deep eave closet, now in the NW corner of bedroom 3 (x 0.125 .. 2.34, z 1.58 .. 2.54)
   });
 
   /* =================================================================== 9. STAIRS */
@@ -1755,13 +1764,11 @@ export async function build(ctx) {
     }
     const B2 = P.rooms.upper.bath2;
     if (B2) {
+      // V16: tiled walls of bath2 (north knee wall to its height, then the sloped ceiling), south wall with the door hole, west + east partitions follow the slope
       const bx0 = B2.r[0] + IT / 2, bx1 = B2.r[2] - IT / 2, bz0 = k0 + IT / 2, bz1 = B2.r[3] - IT / 2;
-      // north knee wall (to the knee height; the slope above is ceiling)
       skinX('bath2', 'upper', bz0, 1, bx0, bx1, yU, yU + kneeH, []);
-      // south partition (door), up to the sloped ceiling at its face
-      const so = (openings['u_bath2_s'] || []).filter((o) => o.kind === 'door').map((o) => ({ a0: o.a0, a1: o.a1, y0: o.y0, y1: o.y1 }));
+      const so = (openings['u_corr_n'] || []).filter((o) => o.kind === 'door').map((o) => ({ a0: o.a0, a1: o.a1, y0: o.y0, y1: o.y1 }));
       skinX('bath2', 'upper', bz1, -1, bx0, bx1, yU, ceilU(bz1) - 0.004, so);
-      // west + east partitions follow the slope: polygons in (z, y)
       for (const [xf, sd] of [[bx0, 1], [bx1, -1]]) {
         const pts = [[bz0, yU], [bz1, yU], [bz1, ceilU(bz1) - 0.004], [bz0, ceilU(bz0) - 0.004]];
         add(extrudeZX(pts, [], sd > 0 ? xf : xf - SKT, SKT), 'marbleTileLarge', 'upper', { room: 'bath2', noCast: true });
@@ -1801,6 +1808,7 @@ export async function build(ctx) {
       living: [[6.6, 4.4], [8.1, 4.4], [6.6, 6.2], [8.1, 6.2]],
       // upper (flat band / slope)
       bed3: [[1.0, ridge], [2.95, 3.85]],
+      bath2: [[3.15, 2.45], [4.95, 2.45]],      // V16
       landing: [[4.50, 3.40]],
       bed4: [[6.6, ridge], [8.2, ridge]],
     };

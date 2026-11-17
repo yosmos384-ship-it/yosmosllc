@@ -15,7 +15,7 @@ export const SOW_BUDGET = [
   { id: 'demo', amount: 3500, he: 'הריסה ופינוי פסולת (פירוק פנים)', go: 'living' },
   { id: 'appliances', amount: 2700, he: 'מכשירי מטבח חדשים: מדיח, תנור, קולט, מקרר', go: 'kitchen' },
   { id: 'cabinets', amount: 6000, he: 'ארונות מטבח: מטבח חדש + משטח + חיפוי', go: 'kitchen' },
-  { id: 'baths', amount: 11500, he: 'שיפוץ מלא של חדרי הרחצה כולל אריחים', go: 'bath1' },
+  { id: 'baths', amount: 11500, he: 'שיפוץ מלא של 2 חדרי רחצה כולל אריחים', go: 'bath1', also: 'bath2' },
   { id: 'flooring', amount: 5500, he: 'ריצוף LVP חדש בכל הבית', go: 'living' },
   { id: 'doors', amount: 4000, he: 'דלתות פנים ומשקופים', go: 'hall' },
   { id: 'paint', amount: 6000, he: 'צביעת פנים מלאה: קירות ותקרות', go: 'bed1' },

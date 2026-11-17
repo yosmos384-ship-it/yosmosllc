@@ -280,54 +280,41 @@ export function buildBath1(E, G, top) {
   E.box(XW, XW + 0.1, 0.9, 1.36, F0, F0 + 1.5);
 }
 
-// ------------------------------------------------------------------ BATH 2 (upper)
+// ------------------------------------------------------------------ BATH 2 (upper, V16)
+// Clear interior x 2.46 .. 5.426, z 1.584 (north knee wall) .. 2.84 (corridor wall, sliding barn door at x 3.67 .. 4.43).
+// West -> east: floating vanity + round mirror on the west wall, toilet against the knee wall, [door], walk-in shower in the NE corner
+// (0.90 x 1.26 m, glass return panel on its west side, rain head on the east wall at z 2.70 where the ceiling is 1.93 m).
 export function buildBath2(E, G, top) {
   const P = E.plan, F2 = P.upperFloor, ceil = (z) => P.upperCeilAt(z);
   const B = new Batch(), root = B.root;
-  const XW = 1.96, XE = 3.902, ZN = 1.524, ZS = 3.14;
-  const sx0 = 2.896, sz1 = 2.743;
-  // walk-in shower: low marble tray + brass linear drain
-  root.box('marble', [XE - sx0, 0.065, sz1 - ZN], [(sx0 + XE) / 2, F2 + 0.0325, (ZN + sz1) / 2], 0xffffff, { r: 0.006 });
-  root.box('brass', [0.62, 0.004, 0.05], [(sx0 + XE) / 2, F2 + 0.066, ZN + 0.12], BRASS, { r: 0 });
-  for (let i = 0; i < 20; i++) root.box('matte', [0.02, 0.002, 0.03], [(sx0 + XE) / 2 - 0.28 + i * 0.0295, F2 + 0.0685, ZN + 0.12], 0x2a241c, { r: 0 });
-  // Calacatta slabs: north knee wall + east wall (to the slope)
-  root.box('marble', [XE - sx0, 1.11, 0.01], [(sx0 + XE) / 2, F2 + 0.065 + 0.555, ZN + 0.005], 0xffffff, { r: 0 });
-  const E1 = root.sub(XE, F2, 0, -PI / 2);
-  E1.plate('marble', [[ZN, 0.065], [sz1, 0.065], [sz1, ceil(sz1) - 0.02], [ZN + 0.01, ceil(ZN) - 0.02]], [], 0.01, 0.01, 0xffffff);
-  // niche (marble shelf) with amber bottles
-  root.box('marble', [0.3, 0.02, 0.09], [3.5, F2 + 1.0, ZN + 0.055], 0xffffff, { r: 0.003 });
-  bottle(root, 'amber', 3.42, F2 + 1.01, ZN + 0.055, 0.17, 0.026, 0x7a4a1a, BRASS);
-  bottle(root, 'ceramic', 3.5, F2 + 1.01, ZN + 0.055, 0.17, 0.026, 0xe9e2d6, BRASS);
-  bottle(root, 'amber', 3.58, F2 + 1.01, ZN + 0.055, 0.14, 0.024, 0x5a3a1a, BRASS);
-  // clear glass west panel (follows the slope) with brass channel
+  const XW = 2.46, XE = 5.426, ZN = 1.584, ZS = 2.84;
+  const sx0 = 4.53, SW = XE - sx0;                      // shower: x sx0 .. XE, z ZN .. ZS
+  const zP = 2.15;                                      // glass return panel z ZN .. zP (entry gap zP .. ZS = 0.69 m)
+  // walk-in shower: low marble tray + brass linear drain along the north (knee) wall
+  root.box('marble', [SW, 0.065, ZS - ZN], [(sx0 + XE) / 2, F2 + 0.0325, (ZN + ZS) / 2], 0xffffff, { r: 0.006 });
+  root.box('brass', [0.5, 0.004, 0.05], [(sx0 + XE) / 2, F2 + 0.066, ZN + 0.12], BRASS, { r: 0 });
+  for (let i = 0; i < 16; i++) root.box('matte', [0.02, 0.002, 0.03], [(sx0 + XE) / 2 - 0.2325 + i * 0.031, F2 + 0.0685, ZN + 0.12], 0x2a241c, { r: 0 });
+  // niche (marble shelf) with amber bottles on the knee wall (z ZN, height < 1.2 m)
+  root.box('marble', [0.32, 0.02, 0.09], [4.98, F2 + 0.95, ZN + 0.055], 0xffffff, { r: 0.003 });
+  bottle(root, 'amber', 4.88, F2 + 0.96, ZN + 0.055, 0.15, 0.026, 0x7a4a1a, BRASS);
+  bottle(root, 'ceramic', 4.98, F2 + 0.96, ZN + 0.055, 0.15, 0.026, 0xe9e2d6, BRASS);
+  bottle(root, 'amber', 5.08, F2 + 0.96, ZN + 0.055, 0.13, 0.024, 0x5a3a1a, BRASS);
+  // clear glass return panel (follows the sloped ceiling) with a brass channel
+  const gt0 = ZN + 0.01, gt1 = zP;
   const W1 = root.sub(sx0, F2, 0, -PI / 2);
-  W1.plate('glassClear', [[ZN + 0.01, 0.07], [sz1 - 0.01, 0.07], [sz1 - 0.01, Math.min(1.97, ceil(sz1) - 0.06)], [ZN + 0.01, ceil(ZN) - 0.05]], [], 0.004, 0.008, 0xffffff);
-  root.box('brass', [0.02, 0.02, sz1 - ZN], [sx0, F2 + 0.075, (ZN + sz1) / 2], BRASS, { r: 0.004 });
-  // south: fixed panel x 3.50..3.90 + sliding door
-  const gh = Math.min(1.9, ceil(sz1) - 0.1);
-  root.box('glassClear', [0.39, gh, 0.008], [3.7, F2 + 0.07 + gh / 2, sz1], 0xffffff, { r: 0 });
-  root.box('brass', [1.006, 0.02, 0.03], [(sx0 + XE) / 2, F2 + 0.07 + gh + 0.01, sz1 + 0.01], BRASS, { r: 0.004 });
-  root.box('brass', [0.02, gh, 0.02], [XE - 0.01, F2 + 0.07 + gh / 2, sz1], BRASS, { r: 0.004 });
-  const slider = new THREE.Group(); slider.position.set(sx0 + 0.3, F2 + 0.07, sz1 + 0.022); G.add(slider);
-  const sb = new Batch();
-  sb.root.box('glassClear', [0.58, gh, 0.008], [0, gh / 2, 0], 0xffffff, { r: 0 });
-  sb.root.cyl('brass', 0.008, 0.008, 0.34, [-0.24, gh * 0.55, 0.03], BRASS, { seg: 12 });
-  for (const yy of [0.15, -0.15]) sb.root.cyl('brass', 0.005, 0.005, 0.03, [-0.24, gh * 0.55 + yy, 0.015], BRASS, { rx: PI / 2, seg: 8 });
-  for (const x of [-0.2, 0.2]) sb.root.cyl('brass', 0.018, 0.018, 0.012, [x, gh + 0.01, 0], BRASS, { rx: PI / 2, seg: 16 });
-  sb.build(slider, E.M);
-  const sd = { open: false };
-  E.interact(slider, () => (sd.open ? 'סגור דלת מקלחון' : 'פתח דלת מקלחון'), () => {
-    sd.open = !sd.open; E.snd.slide(slider, 0.5, 1.3);
-    E.anim.to(slider.position, 'x', sx0 + 0.3 + (sd.open ? 0.42 : 0), 0.6).then(() => { if (!sd.open) E.snd.click(slider, 0.6); });
-  });
-  // brass rain head on an arm from the east wall, valve trim
-  const hzR = 2.62, hy = Math.min(1.86, ceil(hzR - 0.12) - 0.035);
+  W1.plate('glassClear', [[gt0, 0.07], [gt1, 0.07], [gt1, Math.min(1.97, ceil(gt1) - 0.06)], [gt0, ceil(gt0) - 0.05]], [], 0.004, 0.008, 0xffffff);
+  root.box('brass', [0.02, 0.02, gt1 - gt0], [sx0, F2 + 0.075, (gt0 + gt1) / 2], BRASS, { r: 0.004 });
+  root.box('brass', [0.02, 0.02, 0.02], [sx0, F2 + 0.075, gt1 + 0.01], BRASS, { r: 0.004 });
+  E.box(sx0 - 0.03, sx0 + 0.03, ZN, zP, F2, F2 + 1.5);   // the glass panel is solid
+  // brass rain head on an arm from the east wall (ceiling 1.93 m above the head), valve trim lower on the same wall
+  const hzR = 2.70, hy = Math.min(1.86, ceil(hzR - 0.12) - 0.035);
   tube(root, 'brass', [[XE - 0.005, F2 + hy + 0.03, hzR], [XE - 0.18, F2 + hy + 0.035, hzR], [XE - 0.31, F2 + hy + 0.02, hzR], [XE - 0.32, F2 + hy + 0.008, hzR]], 0.009, BRASS, { tseg: 16, rs: 10 });
   root.cyl('brass', 0.026, 0.026, 0.01, [XE - 0.005, F2 + hy + 0.03, hzR], BRASS, { rz: PI / 2, seg: 16 });
   root.cyl('brass', 0.12, 0.12, 0.01, [XE - 0.32, F2 + hy, hzR], BRASS, { seg: 44 });
   root.cyl('matte', 0.11, 0.11, 0.002, [XE - 0.32, F2 + hy - 0.006, hzR], 0x2a2a2a, { seg: 44 });
-  root.cyl('brass', 0.075, 0.075, 0.01, [XE - 0.015, F2 + 1.1, 2.25], BRASS, { rz: PI / 2, seg: 30 });
-  const vm = new THREE.Group(); vm.position.set(XE - 0.022, F2 + 1.1, 2.25); G.add(vm);
+  const zV = 2.28;
+  root.cyl('brass', 0.075, 0.075, 0.01, [XE - 0.015, F2 + 1.1, zV], BRASS, { rz: PI / 2, seg: 30 });
+  const vm = new THREE.Group(); vm.position.set(XE - 0.022, F2 + 1.1, zV); G.add(vm);
   const valve = new THREE.Group(); vm.add(valve);
   const vb = new Batch(); vb.root.cyl('brass', 0.02, 0.022, 0.04, [-0.02, 0, 0], BRASS, { rz: PI / 2, seg: 16 }); vb.root.box('brass', [0.018, 0.012, 0.1], [-0.04, 0, 0.04], BRASS, { r: 0.005 }); vb.build(valve, E.M);
   waterFixture(E, G, {
@@ -335,13 +322,15 @@ export function buildBath2(E, G, top) {
     from: V3(XE - 0.32, F2 + hy - 0.01, hzR), dir: V3(0, -1, 0), streamLen: hy - 0.07, stream: false,
     labels: ['הפעל מקלחת גשם', 'סגור מקלחת'], rate: 260, spread: 0.18, sprayR: 0.17, floorY: F2 + 0.066,
   });
-  // toilet on west wall facing +x, styling on the tank
-  toilet(E, G, root.sub(XW, F2, 1.98, PI / 2));
-  const TK = root.sub(XW, F2 + 0.81, 1.98, PI / 2);
-  plant(TK, 'snake', [0.15, 0, 0.11], rng(12), 0.35);
+  // toilet against the north knee wall (tank 0.81 m < 1.2 m wall), facing the room; the seated head stays under the 1.3 m+ slope
+  const TX = 3.40;
+  toilet(E, G, root.sub(TX, F2, ZN, 0));
+  const TK = root.sub(TX, F2 + 0.81, ZN, 0);
+  plant(TK, 'snake', [0.15, 0, 0.11], rng(12), 0.3);
   candle(TK, -0.12, 0, 0.11, 0.07, 0.028);
-  // fluted white-oak floating vanity on west wall (z 2.40..2.90) facing +x
-  const V = root.sub(XW, F2, 2.65, PI / 2), vw = 0.5, vd = 0.42, vtop = 0.86;
+  E.box(TX - 0.25, TX + 0.25, ZN, ZN + 0.74, F2, F2 + 0.9);
+  // fluted white-oak floating vanity on the west wall (z 2.30 .. 2.80), facing +x
+  const V = root.sub(XW, F2, 2.55, PI / 2), vw = 0.5, vd = 0.42, vtop = 0.86;
   flutedVanity(E, G, V, { w: vw, d: vd, top: vtop, y0: 0.42, key: 'wood', c: LX.oak,
     contents: (f, yb) => { bottle(f, 'ceramic', 0.1, yb, 0.2, 0.12, 0.025, 0xd9cdb8, BRASS); },
     drawerContents: (cf) => { cf.box('terry', [0.2, 0.04, 0.15], [-0.1, 0.02, 0], 0xffffff, { r: 0.008 }); bottle(cf, 'plastic', 0.12, 0, 0, 0.12, 0.025, 0x9b6a8f, 0xffffff); } });
@@ -359,13 +348,15 @@ export function buildBath2(E, G, top) {
   V.cyl('duo', 0.23, 0.23, 0.02, [0, 1.38, 0.015], 0xe9e5dc, { rx: PI / 2, seg: 48 });
   V.torus(glow, 0.252, 0.007, [0, 1.38, 0.009], 0xffffff, { ts: 64, rs: 6 });
   try { mirrorDisc(E, G, V, [0, 1.38, 0.0262], 0.226); } catch (e) { }
-  // heated brass towel rail (south wall, faces -z) with towels, bath mat
-  const S = root.sub(3.32, F2, ZS, PI);
+  E.box(XW, XW + 0.46, 2.28, 2.82, F2 + 0.4, F2 + 0.9);
+  // heated brass towel rail on the corridor wall (faces -z), towels, bath mat; light switch beside the door
+  const S = root.sub(3.12, F2, ZS, PI);
   heatedRail(S, 0, 0.9, 0.42, 0.78, 6);
   hangingTowel(S, -0.05, 1.5, 0.06, 0.22, 0.44, 0xf2ede4); hangingTowel(S, 0.08, 1.3, 0.06, 0.2, 0.36, 0xa7b09b);
-  soft(root, 'terry', [0.7, 0.02, 0.34], [3.3, F2 + 0.01, 2.95], 0xeee8dc, { e1: 0.3, e2: 0.08, noise: 0.002, nu: 20, nv: 8 });
-  E.switchAt(G, root.sub(2.92, F2, ZS, PI), 'bath2', [0, 1.2, 0]);
+  soft(root, 'terry', [0.7, 0.02, 0.34], [3.30, F2 + 0.01, 2.62], 0xeee8dc, { e1: 0.3, e2: 0.08, noise: 0.002, nu: 20, nv: 8 });
+  E.switchAt(G, root.sub(3.52, F2, ZS, PI), 'bath2', [0, 1.2, 0]);
   B.build(G, E.M, { name: 'bath2' });
-  wallFan(E, G, root.sub(3.45, F2, ZS, PI), 1.98);
-  E.box(XW, XW + 0.42, 2.4, 2.9, F2 + 0.4, F2 + 0.9);
+  wallFan(E, G, root.sub(2.80, F2, ZS, PI), 1.9);
+  // headroom guard: the sloped ceiling is lower than the 1.60 m eye height north of z 2.10 → keep the walker out of the north strip
+  E.box(XW, XE, ZN - 0.1, 1.90, F2, F2 + 1.9);
 }
