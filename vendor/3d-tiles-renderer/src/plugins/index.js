@@ -1,18 +1,1 @@
-// three.js plugins
-export { CesiumIonAuthPlugin } from './three/CesiumIonAuthPlugin.js';
-export { GoogleCloudAuthPlugin } from './three/GoogleCloudAuthPlugin.js';
-export { UpdateOnChangePlugin } from './three/UpdateOnChangePlugin.js';
-export { TileCompressionPlugin } from './three/TileCompressionPlugin.js';
-export { GLTFExtensionsPlugin } from './three/GLTFExtensionsPlugin.js';
-export { ReorientationPlugin } from './three/ReorientationPlugin.js';
-export { UnloadTilesPlugin } from './three/UnloadTilesPlugin.js';
-export { TilesFadePlugin } from './three/fade/TilesFadePlugin.js';
-export * from './three/DebugTilesPlugin.js';
-
-// common plugins
-export { ImplicitTilingPlugin } from './base/ImplicitTilingPlugin.js';
-
-// gltf extensions
-export { GLTFCesiumRTCExtension } from './three/gltf/GLTFCesiumRTCExtension.js';
-export { GLTFStructuralMetadataExtension } from './three/gltf/GLTFStructuralMetadataExtension.js';
-export { GLTFMeshFeaturesExtension } from './three/gltf/GLTFMeshFeaturesExtension.js';
+import{CesiumIonAuthPlugin}from"./three/CesiumIonAuthPlugin.js";import{GoogleCloudAuthPlugin}from"./three/GoogleCloudAuthPlugin.js";import{UpdateOnChangePlugin}from"./three/UpdateOnChangePlugin.js";import{TileCompressionPlugin}from"./three/TileCompressionPlugin.js";import{GLTFExtensionsPlugin}from"./three/GLTFExtensionsPlugin.js";import{ReorientationPlugin}from"./three/ReorientationPlugin.js";import{UnloadTilesPlugin}from"./three/UnloadTilesPlugin.js";import{TilesFadePlugin}from"./three/fade/TilesFadePlugin.js";export*from"./three/DebugTilesPlugin.js";import{ImplicitTilingPlugin}from"./base/ImplicitTilingPlugin.js";import{GLTFCesiumRTCExtension}from"./three/gltf/GLTFCesiumRTCExtension.js";import{GLTFStructuralMetadataExtension}from"./three/gltf/GLTFStructuralMetadataExtension.js";import{GLTFMeshFeaturesExtension}from"./three/gltf/GLTFMeshFeaturesExtension.js";export{CesiumIonAuthPlugin,GLTFCesiumRTCExtension,GLTFExtensionsPlugin,GLTFMeshFeaturesExtension,GLTFStructuralMetadataExtension,GoogleCloudAuthPlugin,ImplicitTilingPlugin,ReorientationPlugin,TileCompressionPlugin,TilesFadePlugin,UnloadTilesPlugin,UpdateOnChangePlugin};

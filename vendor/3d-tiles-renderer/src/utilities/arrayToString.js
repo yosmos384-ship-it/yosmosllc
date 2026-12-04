@@ -1,7 +1,1 @@
-const utf8decoder = new TextDecoder();
-
-export function arrayToString( array ) {
-
-	return utf8decoder.decode( array );
-
-}
+const utf8decoder=new TextDecoder;function arrayToString(array){return utf8decoder.decode(array)}export{arrayToString};

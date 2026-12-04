@@ -1,55 +1,4 @@
-import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from 'three';
-export class PivotPointMesh extends Mesh {
-
-	constructor() {
-
-		super( new PlaneGeometry( 0, 0 ), new PivotMaterial() );
-		this.renderOrder = Infinity;
-
-	}
-
-	onBeforeRender( renderer ) {
-
-		const uniforms = this.material.uniforms;
-		renderer.getSize( uniforms.resolution.value );
-
-	}
-
-	updateMatrixWorld() {
-
-		this.matrixWorld.makeTranslation( this.position );
-
-	}
-
-	dispose() {
-
-		this.geometry.dispose();
-		this.material.dispose();
-
-	}
-
-}
-
-class PivotMaterial extends ShaderMaterial {
-
-	constructor() {
-
-		super( {
-
-			depthWrite: false,
-			depthTest: false,
-			transparent: true,
-
-			uniforms: {
-
-				resolution: { value: new Vector2() },
-				size: { value: 15 },
-				thickness: { value: 2 },
-				opacity: { value: 1 },
-
-			},
-
-			vertexShader: /* glsl */`
+import{Mesh,PlaneGeometry,ShaderMaterial,Vector2}from"three";class PivotPointMesh extends Mesh{constructor(){super(new PlaneGeometry(0,0),new PivotMaterial),this.renderOrder=1/0}onBeforeRender(renderer){const uniforms=this.material.uniforms;renderer.getSize(uniforms.resolution.value)}updateMatrixWorld(){this.matrixWorld.makeTranslation(this.position)}dispose(){this.geometry.dispose(),this.material.dispose()}}class PivotMaterial extends ShaderMaterial{constructor(){super({depthWrite:!1,depthTest:!1,transparent:!0,uniforms:{resolution:{value:new Vector2},size:{value:15},thickness:{value:2},opacity:{value:1}},vertexShader:`
 
 				uniform float pixelRatio;
 				uniform float size;
@@ -71,9 +20,7 @@ class PivotMaterial extends ShaderMaterial {
 					gl_Position = screenPoint;
 
 				}
-			`,
-
-			fragmentShader: /* glsl */`
+			`,fragmentShader:`
 
 				uniform float size;
 				uniform float thickness;
@@ -95,10 +42,4 @@ class PivotMaterial extends ShaderMaterial {
 					gl_FragColor = vec4( 1, 1, 1, opacity * ( 1.0 - a ) );
 
 				}
-			`,
-
-		} );
-
-	}
-
-}
+			`})}}export{PivotPointMesh};

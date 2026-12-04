@@ -1,20 +1,11 @@
-// heli-area-shaders.js — V13 HELI: GLSL for the heli world (terrain imagery blend + water, building facades with
-// imagery roofs, tree canopies, aerial-perspective haze). Patched into three r160 built-in materials through
-// onBeforeCompile, so lights / fog / tone mapping / shadows keep working. Plain strings, no side effects on import.
-
-// ------------------------------------------------------------------------------------------------ shared
-// world position of the vertex (instancing aware) → vHW
-export const VS_DECL = 'varying vec3 vHW;\n';
-export const VS_WORLD = `
+const VS_DECL=`varying vec3 vHW;
+`,VS_WORLD=`
   vec4 hWP = vec4(transformed, 1.0);
   #ifdef USE_INSTANCING
     hWP = instanceMatrix * hWP;
   #endif
   vHW = (modelMatrix * hWP).xyz;
-`;
-
-// imagery: static z12 + three clip levels (toroidal windows) + NAIP; per-level grade (gain / offset, linear light)
-export const IMAGERY_DECL = `
+`,IMAGERY_DECL=`
 varying vec3 vHW;
 uniform sampler2D tS0; uniform sampler2D mS0; uniform vec4 gS0; uniform vec4 wS0;
 uniform sampler2D tC0; uniform sampler2D mC0; uniform vec4 gC0; uniform vec4 wC0;
@@ -60,11 +51,7 @@ vec3 hImagery(vec2 xz, float dist) {
 vec3 hSky(vec3 R) {
   return R.y >= 0.0 ? mix(uHor, uZen, sqrt(R.y)) : mix(uHor * 0.7, vec3(0.07, 0.08, 0.075), min(1.0, -R.y * 2.2));
 }
-`;
-
-// aerial perspective: distance haze toward the sky's horizon colour (tone mapped like the sky), fully opaque at the
-// world's edge so the terrain border melts into the horizon. Appended after <fog_fragment>.
-export const HAZE_DECL = `
+`,HAZE_DECL=`
 vec3 hHazeOut() {
   vec3 hz = uHor;
   #if defined( TONE_MAPPING )
@@ -72,8 +59,7 @@ vec3 hHazeOut() {
   #endif
   return linearToOutputTexel(vec4(hz, 1.0)).rgb;
 }
-`;
-export const HAZE_FRAG = `
+`,HAZE_FRAG=`
   {
     float hd = distance(cameraPosition, vHW);
     float hr = length(vHW.xz - cameraPosition.xz);
@@ -83,14 +69,10 @@ export const HAZE_FRAG = `
     hk = max(hk, smoothstep(uHaze.z, uHaze.w, hr));
     gl_FragColor.rgb = mix(gl_FragColor.rgb, hHazeOut(), clamp(hk, 0.0, 1.0));
   }
-`;
-
-// ------------------------------------------------------------------------------------------------ terrain
-export const TERRAIN_FS_DECL = IMAGERY_DECL + HAZE_DECL + `
+`,TERRAIN_FS_DECL=IMAGERY_DECL+HAZE_DECL+`
 uniform float uEmis; uniform sampler2D tDet; uniform sampler2D tW; uniform vec4 bW; uniform float onW;
 float hWater = 0.0; vec3 hWaterN = vec3(0.0, 1.0, 0.0);
-`;
-export const TERRAIN_FS_MAP = `
+`,TERRAIN_FS_MAP=`
   float hd = distance(cameraPosition, vHW);
   vec3 hc = hImagery(vHW.xz, hd);
   // close-range ground grain (grass / gravel feel) so low flight and the yard don't look like a smeared photo
@@ -107,8 +89,7 @@ export const TERRAIN_FS_MAP = `
     hc = mix(hc, hc * 0.45 + vec3(0.012, 0.022, 0.026), hWater * 0.85);
   }
   diffuseColor.rgb *= hc;
-`;
-export const TERRAIN_FS_EMIS = `
+`,TERRAIN_FS_EMIS=`
   totalEmissiveRadiance += diffuseColor.rgb * uEmis;
   if (hWater > 0.0) {
     vec3 V = normalize(cameraPosition - vHW);
@@ -117,20 +98,15 @@ export const TERRAIN_FS_EMIS = `
     float gl = pow(max(dot(R, uSun), 0.0), 220.0) * 6.0;
     totalEmissiveRadiance += hWater * (hSky(R) * (0.12 + 0.7 * fr) + vec3(1.0, 0.95, 0.85) * gl);
   }
-`;
-
-// ------------------------------------------------------------------------------------------------ buildings
-export const BLD_VS_DECL = `
+`,BLD_VS_DECL=`
 varying vec3 vHW; varying vec3 vWN; varying vec2 vFU; varying vec4 vBI; varying vec3 vBC;
 attribute vec4 bInfo; attribute vec3 bCol;
-`;
-export const BLD_VS = `
+`,BLD_VS=`
   vec4 hWP = vec4(transformed, 1.0);
   vHW = (modelMatrix * hWP).xyz;
   vWN = normalize(mat3(modelMatrix) * objectNormal);
   vFU = uv; vBI = bInfo; vBC = bCol;
-`;
-export const BLD_FS_DECL = IMAGERY_DECL + HAZE_DECL + `
+`,BLD_FS_DECL=IMAGERY_DECL+HAZE_DECL+`
 varying vec3 vWN; varying vec2 vFU; varying vec4 vBI; varying vec3 vBC;
 uniform sampler2D tDet;
 float bWin = 0.0; vec3 bRefl = vec3(0.0);
@@ -140,10 +116,7 @@ float bBox(vec2 f, vec2 lo, vec2 hi, vec2 w) {
   vec2 a = smoothstep(lo - w, lo + w, f) * (1.0 - smoothstep(hi - w, hi + w, f));
   return a.x * a.y;
 }
-`;
-// facade types: 0 house (siding), 1 garage / shed, 2 brick (apartments / civic), 3 low commercial (storefronts),
-// 4 industrial (metal ribs, clerestory), 5 glass curtain wall, 6 office ribbon windows, 7 stone tower (piers)
-export const BLD_FS_COLOR = `
+`,BLD_FS_COLOR=`
   vec3 bc = vBC;
   float roof = step(0.55, vWN.y);
   float hd = distance(cameraPosition, vHW);
@@ -216,22 +189,16 @@ export const BLD_FS_COLOR = `
     // tall glass: more sky in the upper floors, a little per-panel variation (no two panes reflect alike)
     if (t >= 5.0) bRefl *= (0.75 + 0.6 * smoothstep(0.0, wallH, v)) * (0.85 + 0.3 * bH21(id.yx + seed));
   }
-`;
-export const BLD_FS_ROUGH = `
+`,BLD_FS_ROUGH=`
   float roughnessFactor = mix(roughness, 0.18, bWin);
-`;
-export const BLD_FS_EMIS = `
+`,BLD_FS_EMIS=`
   totalEmissiveRadiance += bRefl;
-`;
-
-// ------------------------------------------------------------------------------------------------ trees
-export const TREE_VS_DECL = 'varying vec3 vHW; varying vec3 vTL;\n';
-export const TREE_VS = VS_WORLD + '  vTL = position;\n';
-export const TREE_FS_DECL = `
+`,TREE_VS_DECL=`varying vec3 vHW; varying vec3 vTL;
+`,TREE_VS=VS_WORLD+`  vTL = position;
+`,TREE_FS_DECL=`
 varying vec3 vHW; varying vec3 vTL;
 uniform vec3 uHor; uniform vec4 uHaze; uniform sampler2D tDet;
-` + HAZE_DECL;
-export const TREE_FS_COLOR = `
+`+HAZE_DECL,TREE_FS_COLOR=`
   #include <color_fragment>
   {
     // leaf clumps: two octaves of the detail texture on the world position; darker toward the crown's underside
@@ -242,4 +209,4 @@ export const TREE_FS_COLOR = `
     diffuseColor.rgb *= mix(0.55, 1.08, smoothstep(-0.7, 0.8, vTL.y));
     if (vTL.y < -0.92) diffuseColor.rgb = vec3(0.09, 0.07, 0.05); // trunk
   }
-`;
+`;export{BLD_FS_COLOR,BLD_FS_DECL,BLD_FS_EMIS,BLD_FS_ROUGH,BLD_VS,BLD_VS_DECL,HAZE_DECL,HAZE_FRAG,IMAGERY_DECL,TERRAIN_FS_DECL,TERRAIN_FS_EMIS,TERRAIN_FS_MAP,TREE_FS_COLOR,TREE_FS_DECL,TREE_VS,TREE_VS_DECL,VS_DECL,VS_WORLD};

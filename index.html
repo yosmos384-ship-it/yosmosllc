@@ -10,7 +10,7 @@
 // V13.1 cache busting: the site version. Our modules load as ./js/<file>.js?v=TOUR_VERSION (importmap below, generated
 // by tests/gen-importmap.py). A stale cached index.html (iPhone Safari kept V12.1 after V13 went live) asks
 // version.json without the cache and reloads once with ?v=<new> when a newer version is live.
-window.TOUR_VERSION = '16';
+window.TOUR_VERSION = '17';
 (function () {
   try {
     var V = window.TOUR_VERSION;
@@ -34,108 +34,152 @@ window.TOUR_VERSION = '16';
     "3d-tiles-renderer": "./vendor/3d-tiles-renderer/src/index.js",
     "3d-tiles-renderer/plugins": "./vendor/3d-tiles-renderer/src/plugins/index.js",
     "3d-tiles-renderer/": "./vendor/3d-tiles-renderer/",
-    "./js/casino-audio.js": "./js/casino-audio.js?v=16",
-    "./js/casino-baccarat.js": "./js/casino-baccarat.js?v=16",
-    "./js/casino-blackjack.js": "./js/casino-blackjack.js?v=16",
-    "./js/casino-cards.js": "./js/casino-cards.js?v=16",
-    "./js/casino-craps.js": "./js/casino-craps.js?v=16",
-    "./js/casino-holdem.js": "./js/casino-holdem.js?v=16",
-    "./js/casino-i18n.js": "./js/casino-i18n.js?v=16",
-    "./js/casino-npc.js": "./js/casino-npc.js?v=16",
-    "./js/casino-rng.js": "./js/casino-rng.js?v=16",
-    "./js/casino-roulette.js": "./js/casino-roulette.js?v=16",
-    "./js/casino-slots.js": "./js/casino-slots.js?v=16",
-    "./js/casino-symbols.js": "./js/casino-symbols.js?v=16",
-    "./js/casino-tex.js": "./js/casino-tex.js?v=16",
-    "./js/casino-ui-cards.js": "./js/casino-ui-cards.js?v=16",
-    "./js/casino-ui-holdem.js": "./js/casino-ui-holdem.js?v=16",
-    "./js/casino-ui-slots.js": "./js/casino-ui-slots.js?v=16",
-    "./js/casino-ui-table.js": "./js/casino-ui-table.js?v=16",
-    "./js/casino-ui.js": "./js/casino-ui.js?v=16",
-    "./js/casino-venue.js": "./js/casino-venue.js?v=16",
-    "./js/casino-videopoker.js": "./js/casino-videopoker.js?v=16",
-    "./js/casino.js": "./js/casino.js?v=16",
-    "./js/core-fx.js": "./js/core-fx.js?v=16",
-    "./js/core-heliwalk.js": "./js/core-heliwalk.js?v=16",
-    "./js/core-nav.js": "./js/core-nav.js?v=16",
-    "./js/core-pano.js": "./js/core-pano.js?v=16",
-    "./js/core-pathtrace.js": "./js/core-pathtrace.js?v=16",
-    "./js/core-picker.js": "./js/core-picker.js?v=16",
-    "./js/core-player.js": "./js/core-player.js?v=16",
-    "./js/core-render.js": "./js/core-render.js?v=16",
-    "./js/core-ui.js": "./js/core-ui.js?v=16",
-    "./js/core.js": "./js/core.js?v=16",
-    "./js/exterior-audio.js": "./js/exterior-audio.js?v=16",
-    "./js/exterior-ground.js": "./js/exterior-ground.js?v=16",
-    "./js/exterior-horizon.js": "./js/exterior-horizon.js?v=16",
-    "./js/exterior-houses.js": "./js/exterior-houses.js?v=16",
-    "./js/exterior-landscape.js": "./js/exterior-landscape.js?v=16",
-    "./js/exterior-limo.js": "./js/exterior-limo.js?v=16",
-    "./js/exterior-props.js": "./js/exterior-props.js?v=16",
-    "./js/exterior-tex.js": "./js/exterior-tex.js?v=16",
-    "./js/exterior-trees.js": "./js/exterior-trees.js?v=16",
-    "./js/exterior-util.js": "./js/exterior-util.js?v=16",
-    "./js/exterior-veg.js": "./js/exterior-veg.js?v=16",
-    "./js/exterior.js": "./js/exterior.js?v=16",
-    "./js/gallery.js": "./js/gallery.js?v=16",
-    "./js/heli-area-buildings.js": "./js/heli-area-buildings.js?v=16",
-    "./js/heli-area-imagery.js": "./js/heli-area-imagery.js?v=16",
-    "./js/heli-area-shaders.js": "./js/heli-area-shaders.js?v=16",
-    "./js/heli-area-trees.js": "./js/heli-area-trees.js?v=16",
-    "./js/heli-area.js": "./js/heli-area.js?v=16",
-    "./js/heli-audio.js": "./js/heli-audio.js?v=16",
-    "./js/heli-avionics.js": "./js/heli-avionics.js?v=16",
-    "./js/heli-flight.js": "./js/heli-flight.js?v=16",
-    "./js/heli-google3d.js": "./js/heli-google3d.js?v=16",
-    "./js/heli-model.js": "./js/heli-model.js?v=16",
-    "./js/heli-pilot.js": "./js/heli-pilot.js?v=16",
-    "./js/heli-strings.js": "./js/heli-strings.js?v=16",
-    "./js/heli-tex.js": "./js/heli-tex.js?v=16",
-    "./js/heli-ui.js": "./js/heli-ui.js?v=16",
-    "./js/heli.js": "./js/heli.js?v=16",
-    "./js/house-geo.js": "./js/house-geo.js?v=16",
-    "./js/house.js": "./js/house.js?v=16",
-    "./js/i18n.js": "./js/i18n.js?v=16",
-    "./js/interior-basement.js": "./js/interior-basement.js?v=16",
-    "./js/interior-bath.js": "./js/interior-bath.js?v=16",
-    "./js/interior-kitchen.js": "./js/interior-kitchen.js?v=16",
-    "./js/interior-lib.js": "./js/interior-lib.js?v=16",
-    "./js/interior-lux.js": "./js/interior-lux.js?v=16",
-    "./js/interior-radio.js": "./js/interior-radio.js?v=16",
-    "./js/interior-rooms.js": "./js/interior-rooms.js?v=16",
-    "./js/interior-tex.js": "./js/interior-tex.js?v=16",
-    "./js/interior-tv.js": "./js/interior-tv.js?v=16",
-    "./js/interior.js": "./js/interior.js?v=16",
-    "./js/limo-cabin.js": "./js/limo-cabin.js?v=16",
-    "./js/limo-car.js": "./js/limo-car.js?v=16",
-    "./js/limo-chauffeur.js": "./js/limo-chauffeur.js?v=16",
-    "./js/limo-drive.js": "./js/limo-drive.js?v=16",
-    "./js/limo-people.js": "./js/limo-people.js?v=16",
-    "./js/limo-strings.js": "./js/limo-strings.js?v=16",
-    "./js/limo-tex.js": "./js/limo-tex.js?v=16",
-    "./js/limo-util.js": "./js/limo-util.js?v=16",
-    "./js/limo.js": "./js/limo.js?v=16",
-    "./js/maps-config.js": "./js/maps-config.js?v=16",
-    "./js/mats.js": "./js/mats.js?v=16",
-    "./js/navgraph.js": "./js/navgraph.js?v=16",
-    "./js/plan.js": "./js/plan.js?v=16",
-    "./js/pool-ai.js": "./js/pool-ai.js?v=16",
-    "./js/pool-game.js": "./js/pool-game.js?v=16",
-    "./js/pool-physics.js": "./js/pool-physics.js?v=16",
-    "./js/pool-rules.js": "./js/pool-rules.js?v=16",
-    "./js/pool-table.js": "./js/pool-table.js?v=16",
-    "./js/radio-engine.js": "./js/radio-engine.js?v=16",
-    "./js/sow-build.js": "./js/sow-build.js?v=16",
-    "./js/sow-ui.js": "./js/sow-ui.js?v=16",
-    "./js/sow.js": "./js/sow.js?v=16",
-    "./js/styles.js": "./js/styles.js?v=16",
-    "./js/tex-cache.js": "./js/tex-cache.js?v=16",
-    "./js/world-test.js": "./js/world-test.js?v=16",
-    "./js/worlds.js": "./js/worlds.js?v=16"
+    "./js/casino-audio.js": "./js/casino-audio.js?v=17",
+    "./js/casino-baccarat.js": "./js/casino-baccarat.js?v=17",
+    "./js/casino-blackjack.js": "./js/casino-blackjack.js?v=17",
+    "./js/casino-cards.js": "./js/casino-cards.js?v=17",
+    "./js/casino-craps.js": "./js/casino-craps.js?v=17",
+    "./js/casino-holdem.js": "./js/casino-holdem.js?v=17",
+    "./js/casino-i18n.js": "./js/casino-i18n.js?v=17",
+    "./js/casino-npc.js": "./js/casino-npc.js?v=17",
+    "./js/casino-rng.js": "./js/casino-rng.js?v=17",
+    "./js/casino-roulette.js": "./js/casino-roulette.js?v=17",
+    "./js/casino-slots.js": "./js/casino-slots.js?v=17",
+    "./js/casino-symbols.js": "./js/casino-symbols.js?v=17",
+    "./js/casino-tex.js": "./js/casino-tex.js?v=17",
+    "./js/casino-ui-cards.js": "./js/casino-ui-cards.js?v=17",
+    "./js/casino-ui-holdem.js": "./js/casino-ui-holdem.js?v=17",
+    "./js/casino-ui-slots.js": "./js/casino-ui-slots.js?v=17",
+    "./js/casino-ui-table.js": "./js/casino-ui-table.js?v=17",
+    "./js/casino-ui.js": "./js/casino-ui.js?v=17",
+    "./js/casino-venue.js": "./js/casino-venue.js?v=17",
+    "./js/casino-videopoker.js": "./js/casino-videopoker.js?v=17",
+    "./js/casino.js": "./js/casino.js?v=17",
+    "./js/core-fx.js": "./js/core-fx.js?v=17",
+    "./js/core-heliwalk.js": "./js/core-heliwalk.js?v=17",
+    "./js/core-nav.js": "./js/core-nav.js?v=17",
+    "./js/core-pano.js": "./js/core-pano.js?v=17",
+    "./js/core-pathtrace.js": "./js/core-pathtrace.js?v=17",
+    "./js/core-picker.js": "./js/core-picker.js?v=17",
+    "./js/core-player.js": "./js/core-player.js?v=17",
+    "./js/core-render.js": "./js/core-render.js?v=17",
+    "./js/core-ui.js": "./js/core-ui.js?v=17",
+    "./js/core.js": "./js/core.js?v=17",
+    "./js/exterior-audio.js": "./js/exterior-audio.js?v=17",
+    "./js/exterior-ground.js": "./js/exterior-ground.js?v=17",
+    "./js/exterior-horizon.js": "./js/exterior-horizon.js?v=17",
+    "./js/exterior-houses.js": "./js/exterior-houses.js?v=17",
+    "./js/exterior-landscape.js": "./js/exterior-landscape.js?v=17",
+    "./js/exterior-limo.js": "./js/exterior-limo.js?v=17",
+    "./js/exterior-props.js": "./js/exterior-props.js?v=17",
+    "./js/exterior-tex.js": "./js/exterior-tex.js?v=17",
+    "./js/exterior-trees.js": "./js/exterior-trees.js?v=17",
+    "./js/exterior-util.js": "./js/exterior-util.js?v=17",
+    "./js/exterior-veg.js": "./js/exterior-veg.js?v=17",
+    "./js/exterior.js": "./js/exterior.js?v=17",
+    "./js/gallery.js": "./js/gallery.js?v=17",
+    "./js/heli-area-buildings.js": "./js/heli-area-buildings.js?v=17",
+    "./js/heli-area-imagery.js": "./js/heli-area-imagery.js?v=17",
+    "./js/heli-area-shaders.js": "./js/heli-area-shaders.js?v=17",
+    "./js/heli-area-trees.js": "./js/heli-area-trees.js?v=17",
+    "./js/heli-area.js": "./js/heli-area.js?v=17",
+    "./js/heli-audio.js": "./js/heli-audio.js?v=17",
+    "./js/heli-avionics.js": "./js/heli-avionics.js?v=17",
+    "./js/heli-flight.js": "./js/heli-flight.js?v=17",
+    "./js/heli-google3d.js": "./js/heli-google3d.js?v=17",
+    "./js/heli-model.js": "./js/heli-model.js?v=17",
+    "./js/heli-pilot.js": "./js/heli-pilot.js?v=17",
+    "./js/heli-strings.js": "./js/heli-strings.js?v=17",
+    "./js/heli-tex.js": "./js/heli-tex.js?v=17",
+    "./js/heli-ui.js": "./js/heli-ui.js?v=17",
+    "./js/heli.js": "./js/heli.js?v=17",
+    "./js/house-geo.js": "./js/house-geo.js?v=17",
+    "./js/house.js": "./js/house.js?v=17",
+    "./js/i18n.js": "./js/i18n.js?v=17",
+    "./js/interior-basement.js": "./js/interior-basement.js?v=17",
+    "./js/interior-bath.js": "./js/interior-bath.js?v=17",
+    "./js/interior-kitchen.js": "./js/interior-kitchen.js?v=17",
+    "./js/interior-lib.js": "./js/interior-lib.js?v=17",
+    "./js/interior-lux.js": "./js/interior-lux.js?v=17",
+    "./js/interior-radio.js": "./js/interior-radio.js?v=17",
+    "./js/interior-rooms.js": "./js/interior-rooms.js?v=17",
+    "./js/interior-tex.js": "./js/interior-tex.js?v=17",
+    "./js/interior-tv.js": "./js/interior-tv.js?v=17",
+    "./js/interior.js": "./js/interior.js?v=17",
+    "./js/limo-cabin.js": "./js/limo-cabin.js?v=17",
+    "./js/limo-car.js": "./js/limo-car.js?v=17",
+    "./js/limo-chauffeur.js": "./js/limo-chauffeur.js?v=17",
+    "./js/limo-drive.js": "./js/limo-drive.js?v=17",
+    "./js/limo-people.js": "./js/limo-people.js?v=17",
+    "./js/limo-strings.js": "./js/limo-strings.js?v=17",
+    "./js/limo-tex.js": "./js/limo-tex.js?v=17",
+    "./js/limo-util.js": "./js/limo-util.js?v=17",
+    "./js/limo.js": "./js/limo.js?v=17",
+    "./js/maps-config.js": "./js/maps-config.js?v=17",
+    "./js/mats.js": "./js/mats.js?v=17",
+    "./js/navgraph.js": "./js/navgraph.js?v=17",
+    "./js/plan.js": "./js/plan.js?v=17",
+    "./js/pool-ai.js": "./js/pool-ai.js?v=17",
+    "./js/pool-game.js": "./js/pool-game.js?v=17",
+    "./js/pool-physics.js": "./js/pool-physics.js?v=17",
+    "./js/pool-rules.js": "./js/pool-rules.js?v=17",
+    "./js/pool-table.js": "./js/pool-table.js?v=17",
+    "./js/radio-engine.js": "./js/radio-engine.js?v=17",
+    "./js/sow-build.js": "./js/sow-build.js?v=17",
+    "./js/sow-ui.js": "./js/sow-ui.js?v=17",
+    "./js/sow.js": "./js/sow.js?v=17",
+    "./js/styles.js": "./js/styles.js?v=17",
+    "./js/tex-cache.js": "./js/tex-cache.js?v=17",
+    "./js/worlds.js": "./js/worlds.js?v=17"
   }
 }
 </script>
 <link rel="modulepreload" href="./vendor/three/build/three.module.js">
+<link rel="modulepreload" href="./js/i18n.js?v=17">
+<link rel="modulepreload" href="./js/core.js?v=17">
+<link rel="modulepreload" href="./js/core-fx.js?v=17">
+<link rel="modulepreload" href="./js/core-heliwalk.js?v=17">
+<link rel="modulepreload" href="./js/core-nav.js?v=17">
+<link rel="modulepreload" href="./js/navgraph.js?v=17">
+<link rel="modulepreload" href="./js/core-pano.js?v=17">
+<link rel="modulepreload" href="./js/core-pathtrace.js?v=17">
+<link rel="modulepreload" href="./js/core-picker.js?v=17">
+<link rel="modulepreload" href="./js/core-player.js?v=17">
+<link rel="modulepreload" href="./js/core-render.js?v=17">
+<link rel="modulepreload" href="./js/core-ui.js?v=17">
+<link rel="modulepreload" href="./js/exterior-limo.js?v=17">
+<link rel="modulepreload" href="./js/plan.js?v=17">
+<link rel="modulepreload" href="./js/radio-engine.js?v=17">
+<link rel="modulepreload" href="./js/sow.js?v=17">
+<link rel="modulepreload" href="./js/styles.js?v=17">
+<link rel="modulepreload" href="./js/interior-tex.js?v=17">
+<link rel="modulepreload" href="./js/mats.js?v=17">
+<link rel="modulepreload" href="./js/tex-cache.js?v=17">
+<link rel="modulepreload" href="./js/worlds.js?v=17">
+<link rel="modulepreload" href="./js/house.js?v=17">
+<link rel="modulepreload" href="./js/house-geo.js?v=17">
+<link rel="modulepreload" href="./js/interior.js?v=17">
+<link rel="modulepreload" href="./js/interior-basement.js?v=17">
+<link rel="modulepreload" href="./js/interior-kitchen.js?v=17">
+<link rel="modulepreload" href="./js/interior-lib.js?v=17">
+<link rel="modulepreload" href="./js/interior-lux.js?v=17">
+<link rel="modulepreload" href="./js/pool-physics.js?v=17">
+<link rel="modulepreload" href="./js/pool-table.js?v=17">
+<link rel="modulepreload" href="./js/interior-bath.js?v=17">
+<link rel="modulepreload" href="./js/interior-radio.js?v=17">
+<link rel="modulepreload" href="./js/interior-rooms.js?v=17">
+<link rel="modulepreload" href="./js/interior-tv.js?v=17">
+<link rel="modulepreload" href="./js/exterior.js?v=17">
+<link rel="modulepreload" href="./js/exterior-audio.js?v=17">
+<link rel="modulepreload" href="./js/exterior-ground.js?v=17">
+<link rel="modulepreload" href="./js/exterior-util.js?v=17">
+<link rel="modulepreload" href="./js/exterior-horizon.js?v=17">
+<link rel="modulepreload" href="./js/exterior-houses.js?v=17">
+<link rel="modulepreload" href="./js/exterior-landscape.js?v=17">
+<link rel="modulepreload" href="./js/exterior-veg.js?v=17">
+<link rel="modulepreload" href="./js/exterior-props.js?v=17">
+<link rel="modulepreload" href="./js/exterior-tex.js?v=17">
+<link rel="modulepreload" href="./js/exterior-trees.js?v=17">
 <style>
 :root{
   --bg:#0b0f16;
@@ -739,6 +783,20 @@ body.mode-plan #btnFlash, body.mode-pano #btnFlash{display:none}
   </div>
 </div>
 
+<script>
+// V17 PERF: the loading bar already moves while the first modules download (before core.js boots and takes over at 6 %)
+(function () {
+  try {
+    var bar = document.getElementById('loaderBar'); if (!bar) return;
+    var total = document.querySelectorAll('link[rel="modulepreload"]').length || 1;
+    var iv = setInterval(function () {
+      var P = window.__tourPerf; if (P && P.marks && P.marks.boot) { clearInterval(iv); return; }
+      var d = 0; try { var r = performance.getEntriesByType('resource'); for (var i = 0; i < r.length; i++) if (/\/(js|vendor)\//.test(r[i].name) && r[i].responseEnd > 0) d++; } catch (e) {}
+      bar.style.transform = 'scaleX(' + (0.02 + 0.04 * Math.min(1, d / total)) + ')';
+    }, 150);
+  } catch (e) {}
+})();
+</script>
 <noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0f16;color:#fff;font-family:sans-serif">יש להפעיל JavaScript כדי לצפות בסיור.</div></noscript>
 
 <script type="module">
@@ -770,10 +828,10 @@ body.mode-plan #btnFlash, body.mode-pano #btnFlash{display:none}
     const gl = document.createElement('canvas');
     if (!(gl.getContext('webgl2') || gl.getContext('webgl'))) throw new Error('WebGL unavailable');
   } catch (e) { fatal('הדפדפן אינו תומך ב-WebGL', e); }
-  import('./js/core.js?v=' + (window.TOUR_VERSION || '16'))
+  import('./js/core.js?v=' + (window.TOUR_VERSION || '17'))
     .then((m) => m.boot())
     .catch((e) => fatal('טעינת מנוע התלת-ממד נכשלה (three.js / core.js) — בדקו חיבור לאינטרנט ורעננו', e));
 </script>
-<div id="ver-tag" style="position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:max(6px,env(safe-area-inset-bottom,0px));z-index:50;font:600 11px/1.4 system-ui,sans-serif;color:rgba(255,255,255,.75);background:rgba(20,24,30,.45);padding:2px 8px;border-radius:9px;pointer-events:none">גרסה 16</div>
+<div id="ver-tag" style="position:fixed;left:max(8px,env(safe-area-inset-left,0px));bottom:max(6px,env(safe-area-inset-bottom,0px));z-index:50;font:600 11px/1.4 system-ui,sans-serif;color:rgba(255,255,255,.75);background:rgba(20,24,30,.45);padding:2px 8px;border-radius:9px;pointer-events:none">גרסה 17</div>
 </body>
 </html>
