@@ -1,11 +1,10 @@
-const VS_DECL=`varying vec3 vHW;
-`,VS_WORLD=`
+const VS_DECL="varying vec3 vHW;\n";const VS_WORLD=`
   vec4 hWP = vec4(transformed, 1.0);
   #ifdef USE_INSTANCING
     hWP = instanceMatrix * hWP;
   #endif
   vHW = (modelMatrix * hWP).xyz;
-`,IMAGERY_DECL=`
+`;const IMAGERY_DECL=`
 varying vec3 vHW;
 uniform sampler2D tS0; uniform sampler2D mS0; uniform vec4 gS0; uniform vec4 wS0;
 uniform sampler2D tC0; uniform sampler2D mC0; uniform vec4 gC0; uniform vec4 wC0;
@@ -51,7 +50,7 @@ vec3 hImagery(vec2 xz, float dist) {
 vec3 hSky(vec3 R) {
   return R.y >= 0.0 ? mix(uHor, uZen, sqrt(R.y)) : mix(uHor * 0.7, vec3(0.07, 0.08, 0.075), min(1.0, -R.y * 2.2));
 }
-`,HAZE_DECL=`
+`;const HAZE_DECL=`
 vec3 hHazeOut() {
   vec3 hz = uHor;
   #if defined( TONE_MAPPING )
@@ -59,7 +58,7 @@ vec3 hHazeOut() {
   #endif
   return linearToOutputTexel(vec4(hz, 1.0)).rgb;
 }
-`,HAZE_FRAG=`
+`;const HAZE_FRAG=`
   {
     float hd = distance(cameraPosition, vHW);
     float hr = length(vHW.xz - cameraPosition.xz);
@@ -69,10 +68,10 @@ vec3 hHazeOut() {
     hk = max(hk, smoothstep(uHaze.z, uHaze.w, hr));
     gl_FragColor.rgb = mix(gl_FragColor.rgb, hHazeOut(), clamp(hk, 0.0, 1.0));
   }
-`,TERRAIN_FS_DECL=IMAGERY_DECL+HAZE_DECL+`
+`;const TERRAIN_FS_DECL=IMAGERY_DECL+HAZE_DECL+`
 uniform float uEmis; uniform sampler2D tDet; uniform sampler2D tW; uniform vec4 bW; uniform float onW;
 float hWater = 0.0; vec3 hWaterN = vec3(0.0, 1.0, 0.0);
-`,TERRAIN_FS_MAP=`
+`;const TERRAIN_FS_MAP=`
   float hd = distance(cameraPosition, vHW);
   vec3 hc = hImagery(vHW.xz, hd);
   // close-range ground grain (grass / gravel feel) so low flight and the yard don't look like a smeared photo
@@ -89,7 +88,7 @@ float hWater = 0.0; vec3 hWaterN = vec3(0.0, 1.0, 0.0);
     hc = mix(hc, hc * 0.45 + vec3(0.012, 0.022, 0.026), hWater * 0.85);
   }
   diffuseColor.rgb *= hc;
-`,TERRAIN_FS_EMIS=`
+`;const TERRAIN_FS_EMIS=`
   totalEmissiveRadiance += diffuseColor.rgb * uEmis;
   if (hWater > 0.0) {
     vec3 V = normalize(cameraPosition - vHW);
@@ -98,15 +97,15 @@ float hWater = 0.0; vec3 hWaterN = vec3(0.0, 1.0, 0.0);
     float gl = pow(max(dot(R, uSun), 0.0), 220.0) * 6.0;
     totalEmissiveRadiance += hWater * (hSky(R) * (0.12 + 0.7 * fr) + vec3(1.0, 0.95, 0.85) * gl);
   }
-`,BLD_VS_DECL=`
+`;const BLD_VS_DECL=`
 varying vec3 vHW; varying vec3 vWN; varying vec2 vFU; varying vec4 vBI; varying vec3 vBC;
 attribute vec4 bInfo; attribute vec3 bCol;
-`,BLD_VS=`
+`;const BLD_VS=`
   vec4 hWP = vec4(transformed, 1.0);
   vHW = (modelMatrix * hWP).xyz;
   vWN = normalize(mat3(modelMatrix) * objectNormal);
   vFU = uv; vBI = bInfo; vBC = bCol;
-`,BLD_FS_DECL=IMAGERY_DECL+HAZE_DECL+`
+`;const BLD_FS_DECL=IMAGERY_DECL+HAZE_DECL+`
 varying vec3 vWN; varying vec2 vFU; varying vec4 vBI; varying vec3 vBC;
 uniform sampler2D tDet;
 float bWin = 0.0; vec3 bRefl = vec3(0.0);
@@ -116,7 +115,7 @@ float bBox(vec2 f, vec2 lo, vec2 hi, vec2 w) {
   vec2 a = smoothstep(lo - w, lo + w, f) * (1.0 - smoothstep(hi - w, hi + w, f));
   return a.x * a.y;
 }
-`,BLD_FS_COLOR=`
+`;const BLD_FS_COLOR=`
   vec3 bc = vBC;
   float roof = step(0.55, vWN.y);
   float hd = distance(cameraPosition, vHW);
@@ -189,16 +188,14 @@ float bBox(vec2 f, vec2 lo, vec2 hi, vec2 w) {
     // tall glass: more sky in the upper floors, a little per-panel variation (no two panes reflect alike)
     if (t >= 5.0) bRefl *= (0.75 + 0.6 * smoothstep(0.0, wallH, v)) * (0.85 + 0.3 * bH21(id.yx + seed));
   }
-`,BLD_FS_ROUGH=`
+`;const BLD_FS_ROUGH=`
   float roughnessFactor = mix(roughness, 0.18, bWin);
-`,BLD_FS_EMIS=`
+`;const BLD_FS_EMIS=`
   totalEmissiveRadiance += bRefl;
-`,TREE_VS_DECL=`varying vec3 vHW; varying vec3 vTL;
-`,TREE_VS=VS_WORLD+`  vTL = position;
-`,TREE_FS_DECL=`
+`;const TREE_VS_DECL="varying vec3 vHW; varying vec3 vTL;\n";const TREE_VS=VS_WORLD+"  vTL = position;\n";const TREE_FS_DECL=`
 varying vec3 vHW; varying vec3 vTL;
 uniform vec3 uHor; uniform vec4 uHaze; uniform sampler2D tDet;
-`+HAZE_DECL,TREE_FS_COLOR=`
+`+HAZE_DECL;const TREE_FS_COLOR=`
   #include <color_fragment>
   {
     // leaf clumps: two octaves of the detail texture on the world position; darker toward the crown's underside

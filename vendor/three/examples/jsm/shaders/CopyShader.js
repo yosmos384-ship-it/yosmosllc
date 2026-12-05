@@ -1,4 +1,4 @@
-const CopyShader={name:"CopyShader",uniforms:{tDiffuse:{value:null},opacity:{value:1}},vertexShader:`
+const CopyShader={name:"CopyShader",uniforms:{"tDiffuse":{value:null},"opacity":{value:1}},vertexShader:`
 
 		varying vec2 vUv;
 

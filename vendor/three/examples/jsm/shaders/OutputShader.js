@@ -1,4 +1,4 @@
-const OutputShader={name:"OutputShader",uniforms:{tDiffuse:{value:null},toneMappingExposure:{value:1}},vertexShader:`
+const OutputShader={name:"OutputShader",uniforms:{"tDiffuse":{value:null},"toneMappingExposure":{value:1}},vertexShader:`
 		precision highp float;
 
 		uniform mat4 modelViewMatrix;

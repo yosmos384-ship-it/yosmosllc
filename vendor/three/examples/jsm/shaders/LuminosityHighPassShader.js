@@ -1,4 +1,4 @@
-import{Color}from"three";const LuminosityHighPassShader={name:"LuminosityHighPassShader",shaderID:"luminosityHighPass",uniforms:{tDiffuse:{value:null},luminosityThreshold:{value:1},smoothWidth:{value:1},defaultColor:{value:new Color(0)},defaultOpacity:{value:0}},vertexShader:`
+import{Color}from"three";const LuminosityHighPassShader={name:"LuminosityHighPassShader",shaderID:"luminosityHighPass",uniforms:{"tDiffuse":{value:null},"luminosityThreshold":{value:1},"smoothWidth":{value:1},"defaultColor":{value:new Color(0)},"defaultOpacity":{value:0}},vertexShader:`
 
 		varying vec2 vUv;
 

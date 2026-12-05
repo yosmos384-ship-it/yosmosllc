@@ -1,4 +1,4 @@
-import{Matrix4,Vector2}from"three";const SAOShader={name:"SAOShader",defines:{NUM_SAMPLES:7,NUM_RINGS:4,DIFFUSE_TEXTURE:0,PERSPECTIVE_CAMERA:1},uniforms:{tDepth:{value:null},tDiffuse:{value:null},tNormal:{value:null},size:{value:new Vector2(512,512)},cameraNear:{value:1},cameraFar:{value:100},cameraProjectionMatrix:{value:new Matrix4},cameraInverseProjectionMatrix:{value:new Matrix4},scale:{value:1},intensity:{value:.1},bias:{value:.5},minResolution:{value:0},kernelRadius:{value:100},randomSeed:{value:0}},vertexShader:`
+import{Matrix4,Vector2}from"three";const SAOShader={name:"SAOShader",defines:{"NUM_SAMPLES":7,"NUM_RINGS":4,"DIFFUSE_TEXTURE":0,"PERSPECTIVE_CAMERA":1},uniforms:{"tDepth":{value:null},"tDiffuse":{value:null},"tNormal":{value:null},"size":{value:new Vector2(512,512)},"cameraNear":{value:1},"cameraFar":{value:100},"cameraProjectionMatrix":{value:new Matrix4},"cameraInverseProjectionMatrix":{value:new Matrix4},"scale":{value:1},"intensity":{value:.1},"bias":{value:.5},"minResolution":{value:0},"kernelRadius":{value:100},"randomSeed":{value:0}},vertexShader:`
 
 		varying vec2 vUv;
 

@@ -1,1 +1,1 @@
-function rgb565torgb(rgb565){const red5=rgb565>>11,green6=rgb565>>5&63,blue5=rgb565&31,red8=Math.round(red5/31*255),green8=Math.round(green6/63*255),blue8=Math.round(blue5/31*255);return[red8,green8,blue8]}export{rgb565torgb};
+function rgb565torgb(rgb565){const red5=rgb565>>11;const green6=rgb565>>5&63;const blue5=rgb565&31;const red8=Math.round(red5/31*255);const green8=Math.round(green6/63*255);const blue8=Math.round(blue5/31*255);return[red8,green8,blue8]}export{rgb565torgb};
